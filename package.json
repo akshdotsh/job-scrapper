@@ -1,0 +1,33 @@
+{
+  "name": "branchroles",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @branchroles/web dev",
+    "build": "pnpm typecheck && pnpm --filter @branchroles/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "db:up": "docker compose up -d --wait",
+    "db:migrate": "tsx --env-file-if-exists=.env packages/db/src/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env packages/db/src/seed.ts",
+    "worker": "tsx --env-file-if-exists=.env apps/worker/src/cli.ts",
+    "mail-mcp": "tsx --env-file-if-exists=.env apps/mail-mcp/src/server.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "Figma",
+    "slug": "figma",
+    "domain": "figma.com",
+    "website": "https://www.figma.com",
+    "source": { "kind": "ats", "provider": "greenhouse", "slug": "figma" }
+  },
+  {
+    "name": "Spotify",
+    "slug": "spotify",
+    "domain": "spotify.com",
+    "website": "https://www.spotify.com",
+    "source": { "kind": "ats", "provider": "lever", "slug": "spotify" }
+  },
+  {
+    "name": "Linear",
+    "slug": "linear",
+    "domain": "linear.app",
+    "website": "https://linear.app",
+    "source": { "kind": "ats", "provider": "ashby", "slug": "linear" }
+  }
+]

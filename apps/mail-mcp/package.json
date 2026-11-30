@@ -1,0 +1,20 @@
+{
+  "name": "@branchroles/mail-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@branchroles/agent": "workspace:*",
+    "@branchroles/db": "workspace:*",
+    "@googleapis/gmail": "^22.1.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "google-auth-library": "^11.3.4",
+    "zod": "^4.6.7"
+  }
+}

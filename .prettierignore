@@ -1,0 +1,10 @@
+node_modules
+.next
+pnpm-lock.yaml
+packages/adapters/fixtures
+packages/crawler/fixtures
+packages/db/migrations
+packages/db/seed/cities.json
+docs/GUIDE.md
+CLAUDE.md
+next-env.d.ts
