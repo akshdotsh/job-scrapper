@@ -1,0 +1,261 @@
+[
+ {
+  "id": 5,
+  "name": "CircuitHub",
+  "slug": "circuithub",
+  "former_names": [],
+  "small_logo_thumb_url": "https://bookface-images.s3.amazonaws.com/small_logos/5967d06c7b101af8570dc47b6eea5cd8567dd32b.png",
+  "website": "https://circuithub.com",
+  "all_locations": "London, England, United Kingdom",
+  "long_description": "CircuitHub offers on-demand electronics manufacturing powered by our factory-scale robotics platform, The Grid. This platform delivers a 10x improvement in the speed and cost of small-batch electronics production. Leading customers like Tesla, NASA, and Zipline rely on CircuitHub to cut their time to market in half.",
+  "one_liner": "On-Demand Electronics Manufacturing",
+  "team_size": 58,
+  "industry": "Industrials",
+  "subindustry": "Industrials -> Manufacturing and Robotics",
+  "launched_at": 1322045523,
+  "tags": [
+   "Hard Tech",
+   "Hardware",
+   "Robotics",
+   "Manufacturing",
+   "Automation"
+  ],
+  "tags_highlighted": [],
+  "top_company": false,
+  "isHiring": true,
+  "nonprofit": false,
+  "batch": "Winter 2012",
+  "status": "Active",
+  "industries": [
+   "Industrials",
+   "Manufacturing and Robotics"
+  ],
+  "regions": [
+   "United Kingdom",
+   "Europe",
+   "Remote",
+   "Partly Remote"
+  ],
+  "stage": "Early",
+  "partners": "Unspecified",
+  "app_video_public": false,
+  "demo_day_video_public": false,
+  "app_answers": null,
+  "question_answers": false,
+  "url": "https://www.ycombinator.com/companies/circuithub",
+  "api": "https://yc-oss.github.io/api/batches/winter-2012/circuithub.json"
+ },
+ {
+  "id": 19,
+  "name": "Rescale",
+  "slug": "rescale",
+  "former_names": [],
+  "small_logo_thumb_url": "https://bookface-images.s3.amazonaws.com/small_logos/711fea8d5911eff2cca6ae58f7c2371f123c9dc1.png",
+  "website": "https://rescale.com",
+  "all_locations": "San Francisco, CA, USA",
+  "long_description": "Rescale is a cloud-based platform for computational engineering and R&D, that empowers engineers and researchers to accelerate discovery, testing, and optimization. We democratize access to the latest technologies that drive greater efficiency and competitiveness, including high performance computing, simulation, modeling, AI/ML, and digital twins.\r\n\r\nThe majority of industry leaders worldwide use Rescale as the backbone of R&D, connecting the digital thread of new product innovation to develop products that enrich humanity, from autonomous vehicles to drug discovery. Rescale customers include 7 of the top 10 automotive companies and 3 of the top 6 life science companies.\r\n\r\nRescale’s full-stack, open platform automates systems, data, and workflows into a user-centric experience, so customers can focus on innovation. Choose from 1000+ pre-installed applications for multiphysics simulation and AI/ML-assisted design exploration, including commercial, open-source, and custom software. We offer the largest global network of hyperscale and specialty cloud infrastructure to leverage the latest CPU, GPU, and other specialized architectures.\r\n\r\nRescale is enterprise-ready to enable any size organization to achieve their digital transformation goals–with unified management that gives IT teams full visibility and control of hybrid-cloud operations. Rescale’s intelligent automation gives customers flexibility to improve performance and reduce costs of computing, while our enhanced security and compliance ensures industry-leading standards are met from end to end.\r\n\r\nGetting started is simple, flexible, and free to try. Our team of experts is ready to help you achieve your most ambitious engineering goals – schedule a demo today.\r\n\r\nJoin us and help us build products that change the world: www.rescale.com/careers",
+  "one_liner": "High Performance Computing Built for the Cloud",
+  "team_size": 250,
+  "industry": "B2B",
+  "subindustry": "B2B -> Engineering, Product and Design",
+  "launched_at": 1322045674,
+  "tags": [
+   "Cloud Computing"
+  ],
+  "tags_highlighted": [],
+  "top_company": false,
+  "isHiring": true,
+  "nonprofit": false,
+  "batch": "Winter 2012",
+  "status": "Active",
+  "industries": [
+   "B2B",
+   "Engineering, Product and Design"
+  ],
+  "regions": [
+   "United States of America",
+   "America / Canada",
+   "Remote",
+   "Partly Remote"
+  ],
+  "stage": "Growth",
+  "partners": "Unspecified",
+  "app_video_public": false,
+  "demo_day_video_public": false,
+  "app_answers": null,
+  "question_answers": true,
+  "url": "https://www.ycombinator.com/companies/rescale",
+  "api": "https://yc-oss.github.io/api/batches/winter-2012/rescale.json"
+ },
+ {
+  "id": 24,
+  "name": "Gusto",
+  "slug": "gusto",
+  "former_names": [
+   "ZenPayroll"
+  ],
+  "small_logo_thumb_url": "https://bookface-images.s3.amazonaws.com/small_logos/6ce7845c2e268525f5f04915212ac0a106fb7e3d.png",
+  "website": "https://gusto.com",
+  "all_locations": "San Francisco, CA, USA",
+  "long_description": "Launched in 2012 as ZenPayroll, Gusto serves more than 300,000 businesses nationwide. Each year we process tens of billions of dollars of payroll and provide employee benefits—like health insurance and 401(k) accounts—while helping companies create incredible work places.\r\n\r\nThrough one refreshingly easy, integrated platform, we automate and simplify your payroll, benefits, and HR, all while providing expert support. You and your employees will get the peace of mind you need to do your best work.",
+  "one_liner": "Provides growing businesses with everything to take care of their team",
+  "team_size": 2400,
+  "industry": "B2B",
+  "subindustry": "B2B -> Human Resources",
+  "launched_at": 1322045716,
+  "tags": [
+   "B2B",
+   "Payroll",
+   "Health Insurance"
+  ],
+  "tags_highlighted": [],
+  "top_company": true,
+  "isHiring": true,
+  "nonprofit": false,
+  "batch": "Winter 2012",
+  "status": "Active",
+  "industries": [
+   "B2B",
+   "Human Resources"
+  ],
+  "regions": [
+   "United States of America",
+   "America / Canada",
+   "Remote",
+   "Partly Remote"
+  ],
+  "stage": "Growth",
+  "partners": "Unspecified",
+  "app_video_public": false,
+  "demo_day_video_public": false,
+  "app_answers": null,
+  "question_answers": true,
+  "url": "https://www.ycombinator.com/companies/gusto",
+  "api": "https://yc-oss.github.io/api/batches/winter-2012/gusto.json"
+ },
+ {
+  "id": 6,
+  "name": "iCracked",
+  "slug": "icracked",
+  "former_names": [],
+  "small_logo_thumb_url": "/company/thumb/missing.png",
+  "website": "http://icracked.com",
+  "all_locations": "San Francisco, CA, USA; Redwood City, CA, USA",
+  "long_description": "Founded in 2010 and located in the heart of Silicon Valley, iCracked is the most uncommonly awesome way to repair your iPhone, iPad or Samsung Galaxy at the time and location of your choosing. Powered by a nationwide network of thousands of certified, background-checked technicians, iCracked provides customers unparalleled convenience and peace of mind knowing that trustworthy experts are always there to get you back up and running with your most crucial devices. Home, office or coffee shop, you name it, and we’ll be there with smiles on our faces to repair your device in 30 minutes or less. Yes, seriously. \r\n\r\nWe exist to bridge the ever-widening gap between people and that moment of magic they experience when their technology simply works the way it should - wherever and whenever they need it most. \r\n\r\nWant to find out more about how you can be a part of our vibrant, inclusive, and innovative team? Check out our open positions and apply today so you can join us in our quest to change the way consumers care for their devices.",
+  "one_liner": "On-demand smartphone repair in 3 countries and launching smart home…",
+  "team_size": 51,
+  "industry": "Consumer",
+  "subindustry": "Consumer -> Home and Personal",
+  "launched_at": 1322045532,
+  "tags": [],
+  "tags_highlighted": [],
+  "top_company": false,
+  "isHiring": false,
+  "nonprofit": false,
+  "batch": "Winter 2012",
+  "status": "Acquired",
+  "industries": [
+   "Consumer",
+   "Home and Personal"
+  ],
+  "regions": [
+   "United States of America",
+   "America / Canada"
+  ],
+  "stage": "Growth",
+  "partners": "Unspecified",
+  "app_video_public": false,
+  "demo_day_video_public": false,
+  "app_answers": null,
+  "question_answers": false,
+  "url": "https://www.ycombinator.com/companies/icracked",
+  "api": "https://yc-oss.github.io/api/batches/winter-2012/icracked.json"
+ },
+ {
+  "id": 7,
+  "name": "42Floors",
+  "slug": "42floors",
+  "former_names": [],
+  "small_logo_thumb_url": "/company/thumb/missing.png",
+  "website": "http://42floors.com",
+  "all_locations": "San Francisco, CA, USA; Remote",
+  "long_description": "*Acquired by Knotel in 2018\r\n\r\n42Floors was founded in November of 2011 with the vision of making it easy to discover and create your dream office space. Based in San Francisco, the 42Floors team is made up of experienced entrepreneurs, engineers, and real estate professionals. All with a passion for making the commercial real estate search process easier for everyone.\r\n\r\nOn the site, you'll find available spaces, complete with high quality photography and all the data you need to make a decision. The site 100% free to use.\r\n\r\n42Floors is currently in every major market in the United States, and we are still growing.\r\n\r\nWe're always here to serve you.",
+  "one_liner": "We make it easy to search for office space.",
+  "team_size": 60,
+  "industry": "Real Estate and Construction",
+  "subindustry": "Real Estate and Construction -> Housing and Real Estate",
+  "launched_at": 1322045536,
+  "tags": [
+   "Real Estate",
+   "Proptech"
+  ],
+  "tags_highlighted": [],
+  "top_company": false,
+  "isHiring": false,
+  "nonprofit": false,
+  "batch": "Winter 2012",
+  "status": "Acquired",
+  "industries": [
+   "Real Estate and Construction",
+   "Housing and Real Estate"
+  ],
+  "regions": [
+   "United States of America",
+   "America / Canada",
+   "Remote",
+   "Fully Remote"
+  ],
+  "stage": "Growth",
+  "partners": "Unspecified",
+  "app_video_public": false,
+  "demo_day_video_public": false,
+  "app_answers": null,
+  "question_answers": false,
+  "url": "https://www.ycombinator.com/companies/42floors",
+  "api": "https://yc-oss.github.io/api/batches/winter-2012/42floors.json"
+ },
+ {
+  "id": 17,
+  "name": "Couple",
+  "slug": "couple",
+  "former_names": [
+   "Pair"
+  ],
+  "small_logo_thumb_url": "/company/thumb/missing.png",
+  "website": null,
+  "all_locations": "San Francisco, CA, USA",
+  "long_description": "TenthBit Inc. was founded in 2012, in sunny California. The founders, having been disconnected from their significant others while being a part of the YC program, found that they were repurposing many other services to talk to their partners. After many frustrating skype calls, and international text messages, they decided to build Couple. The app now has over two million downloads on iOS and Android and has helped couples send over a billion messages to each other.",
+  "one_liner": "App that connects two phones and creates a private\r\ntimeline to share…",
+  "team_size": 2,
+  "industry": "Consumer",
+  "subindustry": "Consumer -> Social",
+  "launched_at": 1322045650,
+  "tags": [
+   "Messaging",
+   "Dating",
+   "Social"
+  ],
+  "tags_highlighted": [],
+  "top_company": false,
+  "isHiring": false,
+  "nonprofit": false,
+  "batch": "Winter 2012",
+  "status": "Inactive",
+  "industries": [
+   "Consumer",
+   "Social"
+  ],
+  "regions": [
+   "United States of America",
+   "America / Canada"
+  ],
+  "stage": "Early",
+  "partners": "Unspecified",
+  "app_video_public": false,
+  "demo_day_video_public": false,
+  "app_answers": null,
+  "question_answers": false,
+  "url": "https://www.ycombinator.com/companies/couple",
+  "api": "https://yc-oss.github.io/api/batches/winter-2012/couple.json"
+ }
+]

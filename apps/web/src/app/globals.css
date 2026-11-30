@@ -1,0 +1,271 @@
+@import 'tailwindcss';
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+@theme {
+  --color-page: #f5f6f8;
+  --color-ink: #111827;
+  --color-ink-2: #1f2937;
+  --color-ink-3: #374151;
+  --color-muted: #4b5563;
+  --color-accent: #0b6e4f;
+  --color-accent-dark: #0b5d44;
+  --color-accent-deep: #063b2b;
+  --color-accent-soft: #e6f4ee;
+  --color-accent-tint: #eef6f2;
+  --color-line: #e5e7eb;
+  --color-line-strong: #d1d5db;
+  --color-pill-line: #9ca3af;
+  --color-chip: #f1f3f5;
+  --color-tile: #e8eef3;
+  --color-navy: #0f172a;
+  --color-canvas: #fafbfc;
+  --color-edge: #94a3b8;
+  --color-yc-bg: #ffedd5;
+  --color-yc-fg: #7c2d12;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --radius-card: 12px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button,
+  [role='button'],
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  .link {
+    color: var(--color-accent-dark);
+    font-weight: 600;
+  }
+  .link:hover {
+    color: var(--color-accent-deep);
+    text-decoration: underline;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--color-accent-dark);
+  }
+  .btn-primary:disabled {
+    background: #6b7280;
+  }
+  .btn-outline {
+    background: #fff;
+    color: var(--color-accent-dark);
+    border: 1px solid var(--color-accent);
+  }
+  .btn-outline:hover {
+    background: var(--color-accent-tint);
+  }
+  .btn-plain {
+    background: #fff;
+    color: var(--color-ink);
+    border: 1px solid var(--color-pill-line);
+  }
+  .btn-plain:hover {
+    background: var(--color-chip);
+  }
+  .btn-danger {
+    background: #fff;
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger);
+  }
+  .btn-danger:hover {
+    background: var(--color-danger-soft);
+  }
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--color-pill-line);
+    border-radius: 8px;
+    background: #fff;
+    padding: 10px 12px;
+    font-size: 15px;
+    color: var(--color-ink);
+  }
+  .field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
+    margin-bottom: 4px;
+  }
+  .chip {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 6px 10px;
+    background: var(--color-chip);
+    color: var(--color-ink-2);
+  }
+  .chip-accent {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-dark);
+  }
+  .chip-yc {
+    background: var(--color-yc-bg);
+    color: var(--color-yc-fg);
+  }
+
+  /* The employer's own description HTML, sanitised at ingest. */
+  .prose-job {
+    max-width: 680px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+    overflow-wrap: anywhere;
+  }
+  .prose-job > * + * {
+    margin-top: 12px;
+  }
+  .prose-job h1,
+  .prose-job h2,
+  .prose-job h3,
+  .prose-job h4,
+  .prose-job h5 {
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-ink);
+  }
+  .prose-job ul,
+  .prose-job ol {
+    padding-left: 22px;
+  }
+  .prose-job ul {
+    list-style: disc;
+  }
+  .prose-job ol {
+    list-style: decimal;
+  }
+  .prose-job li + li {
+    margin-top: 6px;
+  }
+  .prose-job li > ul,
+  .prose-job li > ol {
+    margin-top: 6px;
+  }
+  .prose-job a {
+    color: var(--color-accent-dark);
+    text-decoration: underline;
+  }
+  .prose-job strong,
+  .prose-job b {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .prose-job table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  .prose-job td,
+  .prose-job th {
+    border: 1px solid var(--color-line);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .prose-job img {
+    max-width: 100%;
+    height: auto;
+  }
+  .prose-job pre {
+    overflow-x: auto;
+    background: var(--color-chip);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+  }
+}
+
+/* Graph explorer: React Flow chrome restyled to the Explore artboard. */
+.graph-canvas .react-flow__node {
+  cursor: default;
+}
+.graph-canvas .react-flow__handle {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  min-height: 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #64748b;
+  pointer-events: none;
+}
+.graph-canvas .react-flow__edge-path {
+  stroke: var(--color-edge);
+  stroke-width: 2;
+}
+.graph-canvas .react-flow__controls {
+  border: 1px solid var(--color-line-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.1);
+}
+.graph-canvas .react-flow__controls-button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #fff;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-line);
+}
+.graph-canvas .react-flow__controls-button:last-child {
+  border-bottom: 0;
+}
+.graph-canvas .react-flow__controls-button svg {
+  width: 16px;
+  height: 16px;
+  max-width: 16px;
+  max-height: 16px;
+}
+.graph-canvas .react-flow__minimap {
+  border: 1px solid var(--color-line-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.1);
+}

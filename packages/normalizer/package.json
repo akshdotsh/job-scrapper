@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@branchroles/adapters": "workspace:*",
     "cheerio": "^1.2.0",
     "sanitize-html": "^2.18.2"
   },

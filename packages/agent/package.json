@@ -4,15 +4,22 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./profile": "./src/profile.ts",
+    "./claude-types": "./src/claude-types.ts",
+    "./apply": "./src/apply/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@branchroles/adapters": "workspace:*",
     "@branchroles/db": "workspace:*",
+    "@googleapis/gmail": "^22.1.0",
     "cheerio": "^1.2.0",
+    "drizzle-orm": "^0.45.4",
+    "google-auth-library": "^11.3.4",
     "playwright": "^1.65.1",
     "zod": "^4.6.7"
   }
