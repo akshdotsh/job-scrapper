@@ -29,7 +29,8 @@ async function withContext(run: (ctx: WorkerContext) => Promise<void>): Promise<
 }
 
 function requireClaude(ctx: WorkerContext) {
-  if (!ctx.claude) throw new Error('ANTHROPIC_API_KEY is not set. Add it to .env to use this command.');
+  if (!ctx.claude)
+    throw new Error('ANTHROPIC_API_KEY is not set. Add it to .env to use this command.');
   return ctx.claude;
 }
 
@@ -89,7 +90,10 @@ program
         throw new Error(`Unknown provider "${provider}". Known: ${known}`);
       }
       const isUrl = /^https?:\/\//i.test(slugOrUrl);
-      const raw = await adapter.fetch({ slug: isUrl ? null : slugOrUrl, url: isUrl ? slugOrUrl : null });
+      const raw = await adapter.fetch({
+        slug: isUrl ? null : slugOrUrl,
+        url: isUrl ? slugOrUrl : null,
+      });
       if (raw === null) {
         console.error(`Not found: ${provider} has no board for "${slugOrUrl}" (404).`);
         process.exitCode = 1;
@@ -97,7 +101,12 @@ program
       }
       const normalised = [];
       for (const job of raw) {
-        normalised.push({ sourceId: job.sourceId, applyUrl: job.applyUrl, postedAt: job.postedAt, ...(await ctx.normalize(job)) });
+        normalised.push({
+          sourceId: job.sourceId,
+          applyUrl: job.applyUrl,
+          postedAt: job.postedAt,
+          ...(await ctx.normalize(job)),
+        });
       }
       console.log(JSON.stringify(normalised, null, 2));
     });

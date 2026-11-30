@@ -1,0 +1,201 @@
+{
+  "offset": 100,
+  "limit": 100,
+  "totalFound": 104,
+  "content": [
+    {
+      "id": "744000132781925",
+      "name": "CNC Laser Operator",
+      "uuid": "594ad640-09ac-41ae-b112-233d4219d9c6",
+      "jobAdId": "3ccc5cb8-4120-417a-a4ac-9460093637bc",
+      "defaultJobAd": true,
+      "refNumber": "JREQ 12589",
+      "company": {
+        "identifier": "Sportradar",
+        "name": "Sportradar"
+      },
+      "releasedDate": "2026-06-18T06:19:29.431Z",
+      "location": {
+        "city": "Mostar",
+        "country": "ba",
+        "address": "Bišće polje bb",
+        "remote": false,
+        "hybrid": false,
+        "fullLocation": "Mostar, , Bosnia and Herzegowina"
+      },
+      "industry": {
+        "id": "sports",
+        "label": "Sports"
+      },
+      "department": {},
+      "function": {
+        "id": "administrative",
+        "label": "Administrative"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "entry_level",
+        "label": "Entry Level"
+      },
+      "customField": [
+        {
+          "fieldId": "6384c6c1ecc9e5737721e0a6",
+          "fieldLabel": "Worker Type",
+          "valueId": "d831fabd-f110-4e52-a591-ce1ebe7213c1",
+          "valueLabel": "Employee"
+        },
+        {
+          "fieldId": "6384c9ff9ebbcb3a0363c656",
+          "fieldLabel": "Departments",
+          "valueId": "Group_Product_Department",
+          "valueLabel": "Group Product (Department)"
+        },
+        {
+          "fieldId": "6390b69338f73208c321f07b",
+          "fieldLabel": "Worker Sub Type",
+          "valueId": "cae99c68-536b-4a1c-a4fc-b10cd1b1830f",
+          "valueLabel": "Permanent"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "ba",
+          "valueLabel": "Bosnia and Herzegovina"
+        },
+        {
+          "fieldId": "6384c828ce6b193502ea2979",
+          "fieldLabel": "Is Evergreen",
+          "valueId": "b6b73525-3491-44ec-afd3-a53e6c53236e",
+          "valueLabel": "No"
+        },
+        {
+          "fieldId": "62a80e0f37d38e3f95c653a0",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "Sportradar"
+        },
+        {
+          "fieldId": "6384c907ccf64b1805b2c1ee",
+          "fieldLabel": "Time Type",
+          "valueId": "9f17158e-f94a-4a1f-9af6-fb67a9cef1f3",
+          "valueLabel": "Full time"
+        },
+        {
+          "fieldId": "6384c8113c1ab1024cb95072",
+          "fieldLabel": "Recruiting Start Date",
+          "valueLabel": "2026-06-03"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/Sportradar/postings/744000132781925",
+      "creator": {
+        "name": "Tina Plut"
+      },
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      }
+    },
+    {
+      "id": "744000132781909",
+      "name": "Mechanical Assembler",
+      "uuid": "21b1bdae-912a-49cc-9882-fbc12aecccb1",
+      "jobAdId": "45b2b89d-ddcd-456a-aa93-883457266ec4",
+      "defaultJobAd": true,
+      "refNumber": "JREQ 12590",
+      "company": {
+        "identifier": "Sportradar",
+        "name": "Sportradar"
+      },
+      "releasedDate": "2026-06-18T06:18:14.899Z",
+      "location": {
+        "city": "Mostar",
+        "country": "ba",
+        "address": "Bišće polje bb",
+        "remote": false,
+        "hybrid": false,
+        "fullLocation": "Mostar, , Bosnia and Herzegowina"
+      },
+      "industry": {
+        "id": "sports",
+        "label": "Sports"
+      },
+      "department": {},
+      "function": {
+        "id": "administrative",
+        "label": "Administrative"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "entry_level",
+        "label": "Entry Level"
+      },
+      "customField": [
+        {
+          "fieldId": "6384c6c1ecc9e5737721e0a6",
+          "fieldLabel": "Worker Type",
+          "valueId": "d831fabd-f110-4e52-a591-ce1ebe7213c1",
+          "valueLabel": "Employee"
+        },
+        {
+          "fieldId": "6384c9ff9ebbcb3a0363c656",
+          "fieldLabel": "Departments",
+          "valueId": "Group_Product_Department",
+          "valueLabel": "Group Product (Department)"
+        },
+        {
+          "fieldId": "6390b69338f73208c321f07b",
+          "fieldLabel": "Worker Sub Type",
+          "valueId": "cae99c68-536b-4a1c-a4fc-b10cd1b1830f",
+          "valueLabel": "Permanent"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "ba",
+          "valueLabel": "Bosnia and Herzegovina"
+        },
+        {
+          "fieldId": "6384c828ce6b193502ea2979",
+          "fieldLabel": "Is Evergreen",
+          "valueId": "b6b73525-3491-44ec-afd3-a53e6c53236e",
+          "valueLabel": "No"
+        },
+        {
+          "fieldId": "62a80e0f37d38e3f95c653a0",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "Sportradar"
+        },
+        {
+          "fieldId": "6384c907ccf64b1805b2c1ee",
+          "fieldLabel": "Time Type",
+          "valueId": "9f17158e-f94a-4a1f-9af6-fb67a9cef1f3",
+          "valueLabel": "Full time"
+        },
+        {
+          "fieldId": "6384c8113c1ab1024cb95072",
+          "fieldLabel": "Recruiting Start Date",
+          "valueLabel": "2026-06-03"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/Sportradar/postings/744000132781909",
+      "creator": {
+        "name": "Tina Plut"
+      },
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      }
+    }
+  ]
+}

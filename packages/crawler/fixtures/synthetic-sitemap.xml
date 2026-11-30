@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC fixture, written by hand for the sitemap tests. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://acme.test/</loc><lastmod>2026-11-01</lastmod></url>
+  <url><loc>https://acme.test/about</loc></url>
+  <url><loc>https://acme.test/careers/</loc></url>
+  <url><loc>https://acme.test/careers/avionics-technician</loc><priority>0.8</priority></url>
+  <url><loc>https://acme.test/careers/test-engineer?ref=sitemap&amp;lang=en</loc></url>
+  <url><loc> https://acme.test/jobs/1234 </loc></url>
+  <url><loc>https://acme.test/company/positions/chief-of-staff</loc></url>
+  <url><loc>https://acme.test/job/9</loc></url>
+  <url><loc>https://acme.test/openings/designer</loc></url>
+  <url><loc>https://acme.test/blog/careers-in-space</loc></url>
+  <url><loc>https://acme.test/careers/avionics-technician</loc></url>
+  <url><loc>ftp://acme.test/jobs/archive.zip</loc></url>
+  <url><loc>/jobs/relative-is-not-allowed</loc></url>
+  <url><lastmod>2026-11-01</lastmod></url>
+</urlset>

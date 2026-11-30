@@ -20,7 +20,14 @@ const geographyPoint = customType<{ data: string }>({ dataType: () => 'geography
 const id = () => bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity();
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
-export const REMOTE_SCOPES = ['worldwide', 'region', 'country', 'hybrid', 'onsite', 'unknown'] as const;
+export const REMOTE_SCOPES = [
+  'worldwide',
+  'region',
+  'country',
+  'hybrid',
+  'onsite',
+  'unknown',
+] as const;
 export type RemoteScope = (typeof REMOTE_SCOPES)[number];
 
 export const SOURCE_KINDS = ['ats', 'board', 'custom'] as const;

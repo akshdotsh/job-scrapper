@@ -5,7 +5,13 @@ import type { Db } from './client';
 import { PERIODS_PER_YEAR, usdPerUnit } from './fx';
 
 export const POSTED_OPTIONS = ['24h', 'week', 'month'] as const;
-export const LEVEL_OPTIONS = ['internship', 'entry', 'associate', 'mid-senior', 'director'] as const;
+export const LEVEL_OPTIONS = [
+  'internship',
+  'entry',
+  'associate',
+  'mid-senior',
+  'director',
+] as const;
 export const REMOTE_OPTIONS = ['remote', 'hybrid', 'onsite'] as const;
 export const DISTANCE_OPTIONS = [10, 25, 50, 100] as const;
 export const EXPERIENCE_OPTIONS = ['0-1', '1-3', '3-5', '5-8', '8+'] as const;

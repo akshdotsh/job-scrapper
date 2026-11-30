@@ -187,7 +187,9 @@ export async function syncSource(deps: SyncDeps, source: Source): Promise<Source
     }
 
     const normalized = await normalizeAll(deps, raw);
-    const counts = await db.transaction((tx) => applyFeed(tx, source, adapter, normalized, startedAt));
+    const counts = await db.transaction((tx) =>
+      applyFeed(tx, source, adapter, normalized, startedAt),
+    );
     outcome.found = raw.length;
     outcome.added = counts.added;
     outcome.changed = counts.changed;
@@ -373,7 +375,12 @@ async function resolveBoardCompany(tx: Tx, raw: RawJob): Promise<CompanyRef | nu
   let domain = companyDomainFromUrl(raw.company?.website ?? null);
   if (domain && BOARD_HOSTS.has(domain)) domain = null;
 
-  const select = { id: companies.id, name: companies.name, domain: companies.domain, optOut: companies.optOut };
+  const select = {
+    id: companies.id,
+    name: companies.name,
+    domain: companies.domain,
+    optOut: companies.optOut,
+  };
   if (domain) {
     const [byDomain] = await tx.select(select).from(companies).where(eq(companies.domain, domain));
     if (byDomain) return byDomain.optOut ? null : byDomain;
@@ -391,7 +398,13 @@ async function resolveBoardCompany(tx: Tx, raw: RawJob): Promise<CompanyRef | nu
     const slug = attempt === 0 ? base : `${base}-${attempt + 1}`;
     const [created] = await tx
       .insert(companies)
-      .values({ name, slug, domain, website: raw.company?.website ?? null, logoUrl: raw.company?.logoUrl ?? null })
+      .values({
+        name,
+        slug,
+        domain,
+        website: raw.company?.website ?? null,
+        logoUrl: raw.company?.logoUrl ?? null,
+      })
       .onConflictDoNothing()
       .returning({ id: companies.id, name: companies.name, domain: companies.domain });
     if (created) return created;
@@ -445,7 +458,12 @@ async function countOpen(db: DbLike, sourceId: number): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
-async function markSuccess(db: DbLike, source: Source, now: Date, changedNow: boolean): Promise<void> {
+async function markSuccess(
+  db: DbLike,
+  source: Source,
+  now: Date,
+  changedNow: boolean,
+): Promise<void> {
   const lastChangedAt = changedNow ? now : source.lastChangedAt;
   await db
     .update(sources)

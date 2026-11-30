@@ -1,0 +1,153 @@
+{
+  "total": 63,
+  "jobPostings": [
+    {
+      "title": "Staff Quantitative Researcher",
+      "externalPath": "/job/Remote-NY/Staff-Quantitative-Researcher_JR6160-1",
+      "locationsText": "Remote, NY",
+      "postedOn": "Posted Today",
+      "remoteType": "Open to Remote",
+      "bulletFields": [
+        "JR6160"
+      ]
+    },
+    {
+      "title": "Staff Product Designer",
+      "externalPath": "/job/Brooklyn-New-York/Senior-Product-Designer--Core-Seller_JR5762-1",
+      "locationsText": "Brooklyn, New York",
+      "postedOn": "Posted Today",
+      "remoteType": "Open to Remote",
+      "bulletFields": [
+        "JR5762"
+      ]
+    }
+  ],
+  "facets": [
+    {
+      "facetParameter": "Country",
+      "descriptor": "Country",
+      "values": [
+        {
+          "descriptor": "United States of America",
+          "id": "bc33aa3152ec42d4995f4791a106ed09",
+          "count": 55
+        },
+        {
+          "descriptor": "Ireland",
+          "id": "04a05835925f45b3a59406a2a6b72c8a",
+          "count": 6
+        },
+        {
+          "descriptor": "United Kingdom",
+          "id": "29247e57dbaf46fb855b224e03170bc7",
+          "count": 1
+        },
+        {
+          "descriptor": "Mexico",
+          "id": "e2adff9272454660ac4fdb56fc70bb51",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "facetParameter": "State_Province_Region",
+      "descriptor": "State/Region/Province",
+      "values": [
+        {
+          "descriptor": "New York",
+          "id": "9819bf0148e54f89adb255aa7bead635",
+          "count": 55
+        },
+        {
+          "descriptor": "Dublin",
+          "id": "deaadda0e7dc4726a28d1221725f3de5",
+          "count": 6
+        },
+        {
+          "descriptor": "Kent",
+          "id": "dd690d519dd548848cb70b65ac5a9183",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "facetParameter": "jobFamilyGroup",
+      "descriptor": "Department",
+      "values": [
+        {
+          "descriptor": "Product, Design, and Research",
+          "id": "636247672db2103346339a793a65b7e0",
+          "count": 22
+        },
+        {
+          "descriptor": "Engineering",
+          "id": "8ed33fa0e820103da48c0bce0b4b2e10",
+          "count": 20
+        },
+        {
+          "descriptor": "Customer Operations",
+          "id": "21063ed192070146585a6e0ddd1efb16",
+          "count": 7
+        },
+        {
+          "descriptor": "Marketing and Communications",
+          "id": "636247672db210334633966ba935b7dc",
+          "count": 4
+        },
+        {
+          "descriptor": "Strategy, Ops, & Analytics",
+          "id": "636247672db2103346339c585aa5b7e2",
+          "count": 3
+        },
+        {
+          "descriptor": "People",
+          "id": "8aa70c1e55380166b4ae756cc02c284a",
+          "count": 2
+        },
+        {
+          "descriptor": "Legal",
+          "id": "8aa70c1e5538017e7d7e3476c02c4e4a",
+          "count": 2
+        },
+        {
+          "descriptor": "Accounting & Finance",
+          "id": "73baffe0415410b4c3aeb6c190f173a7",
+          "count": 2
+        },
+        {
+          "descriptor": "Workplace",
+          "id": "8aa70c1e553801b53e921172c02c3e4a",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "facetParameter": "workerSubType",
+      "descriptor": "Employment Type",
+      "values": [
+        {
+          "descriptor": "Regular",
+          "id": "636247672db210326cd69d743e1d728b",
+          "count": 63
+        }
+      ]
+    },
+    {
+      "facetParameter": "remoteType",
+      "descriptor": "Remote Type",
+      "values": [
+        {
+          "descriptor": "Partially Remote",
+          "id": "481e0a445650100098520858b5e60000",
+          "count": 57
+        },
+        {
+          "descriptor": "Open to Remote",
+          "id": "481e0a4456501000985207be583c0000",
+          "count": 6
+        }
+      ]
+    }
+  ],
+  "userAuthenticated": false
+}

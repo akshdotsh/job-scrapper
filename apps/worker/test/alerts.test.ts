@@ -60,13 +60,19 @@ describe('runAlerts', () => {
   const created = new Date('2026-12-01T00:00:00Z');
 
   it('emails only new jobs that match, once, and never twice for the same job', async () => {
-    await t.db.insert(savedSearches).values({ name: 'Backend roles', query: { q: 'backend' }, createdAt: created });
+    await t.db
+      .insert(savedSearches)
+      .values({ name: 'Backend roles', query: { q: 'backend' }, createdAt: created });
     await addJob('Old Backend Engineer', new Date('2026-11-20T00:00:00Z')); // before the search existed
     const fresh = await addJob('Senior Backend Engineer', new Date('2026-12-01T05:00:00Z'));
     await addJob('Product Designer', new Date('2026-12-01T05:00:00Z')); // does not match
 
     const now = new Date('2026-12-01T06:00:00Z');
-    const first = await runAlerts(t.db, mailer, { to: 'me@example.com', siteUrl: 'https://jobs.example', now });
+    const first = await runAlerts(t.db, mailer, {
+      to: 'me@example.com',
+      siteUrl: 'https://jobs.example',
+      now,
+    });
     expect(first).toMatchObject({ searches: 1, matches: 1, emailed: true });
     expect(sent).toHaveLength(1);
     expect(sent[0]?.subject).toBe('1 new job matches your alerts');
@@ -91,7 +97,9 @@ describe('runAlerts', () => {
     expect(result.reason).toMatch(/last hour/);
 
     const later = new Date('2026-12-01T10:00:00Z');
-    expect((await runAlerts(t.db, mailer, { to: 'me@example.com', now: later })).emailed).toBe(true);
+    expect((await runAlerts(t.db, mailer, { to: 'me@example.com', now: later })).emailed).toBe(
+      true,
+    );
     expect(sent).toHaveLength(2);
   });
 
@@ -100,7 +108,11 @@ describe('runAlerts', () => {
     const now = new Date('2026-12-01T12:00:00Z');
     const before = (await t.db.select().from(alertsSent)).length;
     const result = await runAlerts(t.db, null, { to: 'me@example.com', now });
-    expect(result).toMatchObject({ emailed: false, matches: 1, reason: 'RESEND_API_KEY is not set' });
+    expect(result).toMatchObject({
+      emailed: false,
+      matches: 1,
+      reason: 'RESEND_API_KEY is not set',
+    });
     expect(await t.db.select().from(alertsSent)).toHaveLength(before);
   });
 });
@@ -133,7 +145,11 @@ describe('checkOpenJobsDrop', () => {
         closedAt: i < 1 ? justNow : null, // 1 of 10 closed today: exactly 10%, not more
       }));
       await db2.db.insert(jobs).values(rows);
-      expect(await checkOpenJobsDrop(db2.db, now)).toMatchObject({ openNow: 9, openDayAgo: 10, alarm: false });
+      expect(await checkOpenJobsDrop(db2.db, now)).toMatchObject({
+        openNow: 9,
+        openDayAgo: 10,
+        alarm: false,
+      });
 
       await db2.sql`update jobs set closed_at = ${justNow} where source_job_id = '1'`;
       const check = await checkOpenJobsDrop(db2.db, now);
@@ -148,8 +164,25 @@ describe('checkOpenJobsDrop', () => {
 describe('parseGeoNamesDump', () => {
   it('reads GeoNames tab-separated lines', () => {
     const line = [
-      '1277333', 'Bengaluru', 'Bengaluru', 'Bangalore,Bengaluru', '12.97194', '77.59369', 'P', 'PPLA',
-      'IN', '', '19', '', '', '', '8495492', '', '920', 'Asia/Kolkata', '2025-01-01',
+      '1277333',
+      'Bengaluru',
+      'Bengaluru',
+      'Bangalore,Bengaluru',
+      '12.97194',
+      '77.59369',
+      'P',
+      'PPLA',
+      'IN',
+      '',
+      '19',
+      '',
+      '',
+      '',
+      '8495492',
+      '',
+      '920',
+      'Asia/Kolkata',
+      '2025-01-01',
     ].join('\t');
     expect(parseGeoNamesDump(`${line}\n\nnot a row\n`)).toEqual([
       {

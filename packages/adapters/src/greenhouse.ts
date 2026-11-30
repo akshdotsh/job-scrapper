@@ -18,8 +18,14 @@ const job = z.object({
   absolute_url: z.string(),
   location: z.object({ name: z.string().nullable() }).nullable().optional(),
   content: z.string().nullable().optional(),
-  departments: z.array(z.object({ name: z.string() })).nullable().optional(),
-  offices: z.array(z.object({ name: z.string().nullable() })).nullable().optional(),
+  departments: z
+    .array(z.object({ name: z.string() }))
+    .nullable()
+    .optional(),
+  offices: z
+    .array(z.object({ name: z.string().nullable() }))
+    .nullable()
+    .optional(),
   first_published: z.string().nullable().optional(),
   updated_at: z.string().nullable().optional(),
   pay_input_ranges: z.array(payRange).nullable().optional(),

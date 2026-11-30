@@ -25,7 +25,9 @@ export interface Mailer {
 }
 
 /** Resend, when RESEND_API_KEY is set. The API is called through the official client. */
-export async function createResendMailer(env: NodeJS.ProcessEnv = process.env): Promise<Mailer | null> {
+export async function createResendMailer(
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<Mailer | null> {
   const key = env.RESEND_API_KEY;
   if (!key) return null;
   const { Resend } = await import('resend');
@@ -50,7 +52,10 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-export function jobUrl(siteUrl: string, job: Pick<JobListRow, 'companySlug' | 'title' | 'publicId'>): string {
+export function jobUrl(
+  siteUrl: string,
+  job: Pick<JobListRow, 'companySlug' | 'title' | 'publicId'>,
+): string {
   return `${siteUrl.replace(/\/$/, '')}/job/${job.companySlug}/${slugify(job.title) || 'job'}-${job.publicId}`;
 }
 
@@ -71,10 +76,17 @@ export async function runAlerts(
   const to = options.to ?? process.env.ALERT_EMAIL;
   const siteUrl = options.siteUrl ?? process.env.SITE_URL ?? 'http://localhost:3000';
   const searches = await db.select().from(savedSearches).where(eq(savedSearches.channel, 'email'));
-  const result: AlertRunResult = { searches: searches.length, matches: 0, emailed: false, reason: null };
+  const result: AlertRunResult = {
+    searches: searches.length,
+    matches: 0,
+    emailed: false,
+    reason: null,
+  };
   if (searches.length === 0) return { ...result, reason: 'No saved searches' };
 
-  const recent = await db.execute<{ last: Date | null }>(sql`select max(sent_at) as last from alerts_sent`);
+  const recent = await db.execute<{ last: Date | null }>(
+    sql`select max(sent_at) as last from alerts_sent`,
+  );
   const last = recent[0]?.last ? new Date(recent[0].last) : null;
   if (last && now.getTime() - last.getTime() < ONE_HOUR_MS) {
     return { ...result, reason: 'An alert email already went out in the last hour' };
@@ -118,7 +130,9 @@ export async function runAlerts(
     html.push('</ul>');
   }
   const subject =
-    result.matches === 1 ? '1 new job matches your alerts' : `${result.matches} new jobs match your alerts`;
+    result.matches === 1
+      ? '1 new job matches your alerts'
+      : `${result.matches} new jobs match your alerts`;
   await mailer.send({ to, subject, text: lines.join('\n'), html: html.join('') });
 
   // Recorded only after the send succeeded, so a failed email is retried on the next run.
@@ -161,7 +175,11 @@ export async function checkOpenJobsDrop(db: Db, now: Date = new Date()): Promise
   return { openNow, openDayAgo, drop, alarm: drop > OPEN_JOBS_DROP_ALARM };
 }
 
-export async function sendDropAlarm(check: OpenJobsCheck, mailer: Mailer | null, to?: string): Promise<boolean> {
+export async function sendDropAlarm(
+  check: OpenJobsCheck,
+  mailer: Mailer | null,
+  to?: string,
+): Promise<boolean> {
   const recipient = to ?? process.env.ALERT_EMAIL;
   if (!check.alarm || !mailer || !recipient) return false;
   const pct = Math.round(check.drop * 100);

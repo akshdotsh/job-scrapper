@@ -69,7 +69,10 @@ export function fakeRegistry(...adapters: SourceAdapter[]): Registry {
  * only for the two strings these tests use.
  */
 export async function stubNormalize(raw: RawJob): Promise<NormalizedJob> {
-  const text = raw.descriptionHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const text = raw.descriptionHtml
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   const emails = [...text.matchAll(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)].map((m) =>
     m[0].toLowerCase(),
   );

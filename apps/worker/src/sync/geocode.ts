@@ -32,7 +32,11 @@ export async function geocode(db: DbLike, loc: ParsedLocation): Promise<Geocoded
     return result;
   }
 
-  const cached = await db.execute<{ cityId: number | null; city: string | null; country: string | null }>(
+  const cached = await db.execute<{
+    cityId: number | null;
+    city: string | null;
+    country: string | null;
+  }>(
     sql`select city_id::int as "cityId", city as "city", country as "country"
         from geocode_cache where key = ${key}`,
   );

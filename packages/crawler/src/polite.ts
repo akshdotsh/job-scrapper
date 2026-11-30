@@ -294,7 +294,8 @@ export function createPoliteFetcher(options: PoliteFetcherOptions = {}): PoliteF
     async get(input: string, getOptions: PoliteGetOptions = {}): Promise<PoliteResponse> {
       let url = assertPublicUrl(input);
       const headers: Record<string, string> = {
-        Accept: 'text/html,application/xhtml+xml,application/json;q=0.9,application/xml;q=0.9,*/*;q=0.8',
+        Accept:
+          'text/html,application/xhtml+xml,application/json;q=0.9,application/xml;q=0.9,*/*;q=0.8',
       };
       if (getOptions.etag) headers['If-None-Match'] = getOptions.etag;
       if (getOptions.lastModified) headers['If-Modified-Since'] = getOptions.lastModified;

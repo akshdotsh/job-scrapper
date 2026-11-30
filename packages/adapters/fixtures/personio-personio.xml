@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<workzag-jobs>
+
+<position>
+    <id>2908467</id>
+    <subcompany>Personio SE &amp; Co. KG</subcompany>
+    <office>Munich</office>
+    <additionalOffices>
+        <office>Berlin</office>
+    </additionalOffices>
+    <department>Product and Tech</department>
+    <name>Anthony Test - Software Developer</name>
+    <jobDescriptions>
+        <jobDescription>
+            <name>The Role: How you&#039;ll make an impact at Personio</name>
+            <value>
+                <![CDATA[<p>TEST </p>]]>
+            </value>
+        </jobDescription>
+        <jobDescription>
+            <name>Role Responsibilities: What you&#039;ll do</name>
+            <value>
+                <![CDATA[<p>TEST</p>]]>
+            </value>
+        </jobDescription>
+        <jobDescription>
+            <name>Role Requirements: What you need to succeed</name>
+            <value>
+                <![CDATA[<p>TEST</p>]]>
+            </value>
+        </jobDescription>
+        <jobDescription>
+            <name>Why Personio</name>
+            <value>
+                <![CDATA[<p>Test</p>]]>
+            </value>
+        </jobDescription>
+    </jobDescriptions>
+    <employmentType>permanent</employmentType>
+    <seniority>experienced</seniority>
+    <schedule>full-time</schedule>
+    <yearsOfExperience>7-10</yearsOfExperience>
+    <occupation>general_and_other_engineering</occupation>
+    <occupationCategory>engineering</occupationCategory>
+    <createdAt>2026-11-26T13:59:59+00:00</createdAt>
+    <salaryInformation>
+        <min>110000.00</min>
+        <currencySymbol>€</currencySymbol>
+        <currencyCode>EUR</currencyCode>
+        <type>yearly</type>
+    </salaryInformation>
+</position>
+
+<position>
+    <id>2908456</id>
+    <office>Berlin</office>
+    <department>People</department>
+    <name>Javid_Test_Talent Acquisition Partner (w/m/d)</name>
+    <jobDescriptions>
+        <jobDescription>
+            <name>The Role: How you&#039;ll make an impact at Personio</name>
+            <value>
+                <![CDATA[<p>XYZ</p>]]>
+            </value>
+        </jobDescription>
+        <jobDescription>
+            <name>Role Responsibilities: What you&#039;ll do</name>
+            <value>
+                <![CDATA[<p>XYZ</p>]]>
+            </value>
+        </jobDescription>
+        <jobDescription>
+            <name>Role Requirements: What you need to succeed</name>
+            <value>
+                <![CDATA[<p>XYZ</p>]]>
+            </value>
+        </jobDescription>
+        <jobDescription>
+            <name>Why Personio</name>
+            <value>
+                <![CDATA[<p>XYZ</p>]]>
+            </value>
+        </jobDescription>
+    </jobDescriptions>
+    <employmentType>permanent</employmentType>
+    <seniority>experienced</seniority>
+    <schedule>full-or-part-time</schedule>
+    <yearsOfExperience>2-5</yearsOfExperience>
+    <keywords>Recruiting,Talent Acquisition,Talent,Sourcing,Candidate Experience</keywords>
+    <occupation>recruiting_and_sourcing</occupation>
+    <occupationCategory>human_resources</occupationCategory>
+    <createdAt>2026-11-26T14:53:47+00:00</createdAt>
+    <salaryInformation>
+        <min>200.00</min>
+        <currencySymbol>€</currencySymbol>
+        <currencyCode>EUR</currencyCode>
+        <type>yearly</type>
+    </salaryInformation>
+</position>
+
+</workzag-jobs>

@@ -1,0 +1,195 @@
+{
+  "offset": 0,
+  "limit": 100,
+  "totalFound": 104,
+  "content": [
+    {
+      "id": "744000164311589",
+      "name": "Senior Product Lead (m/f/d)",
+      "uuid": "bc8bf59c-d9c3-4c9a-b5a3-3c7aa776cf0b",
+      "jobAdId": "06705645-b74f-406f-9213-022ca8c01968",
+      "defaultJobAd": true,
+      "refNumber": "JREQ 12965",
+      "company": {
+        "identifier": "Sportradar",
+        "name": "Sportradar"
+      },
+      "releasedDate": "2026-11-30T14:06:55.115Z",
+      "location": {
+        "city": "Vienna",
+        "country": "at",
+        "address": "Rothschildplatz 4",
+        "remote": false,
+        "hybrid": false,
+        "fullLocation": "Vienna, , Austria"
+      },
+      "industry": {
+        "id": "sports",
+        "label": "Sports"
+      },
+      "department": {},
+      "function": {
+        "id": "product_management",
+        "label": "Product Management"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "director",
+        "label": "Director"
+      },
+      "customField": [
+        {
+          "fieldId": "6384c6c1ecc9e5737721e0a6",
+          "fieldLabel": "Worker Type",
+          "valueId": "d831fabd-f110-4e52-a591-ce1ebe7213c1",
+          "valueLabel": "Employee"
+        },
+        {
+          "fieldId": "6384c9ff9ebbcb3a0363c656",
+          "fieldLabel": "Departments",
+          "valueId": "iGaming_Department",
+          "valueLabel": "iGaming (Department)"
+        },
+        {
+          "fieldId": "6390b69338f73208c321f07b",
+          "fieldLabel": "Worker Sub Type",
+          "valueId": "cae99c68-536b-4a1c-a4fc-b10cd1b1830f",
+          "valueLabel": "Permanent"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "at",
+          "valueLabel": "Austria"
+        },
+        {
+          "fieldId": "6384c828ce6b193502ea2979",
+          "fieldLabel": "Is Evergreen",
+          "valueId": "b6b73525-3491-44ec-afd3-a53e6c53236e",
+          "valueLabel": "No"
+        },
+        {
+          "fieldId": "62a80e0f37d38e3f95c653a0",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "Sportradar"
+        },
+        {
+          "fieldId": "6384c907ccf64b1805b2c1ee",
+          "fieldLabel": "Time Type",
+          "valueId": "9f17158e-f94a-4a1f-9af6-fb67a9cef1f3",
+          "valueLabel": "Full time"
+        },
+        {
+          "fieldId": "6384c8113c1ab1024cb95072",
+          "fieldLabel": "Recruiting Start Date",
+          "valueLabel": "2026-09-17"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/Sportradar/postings/744000164311589",
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      }
+    },
+    {
+      "id": "744000164006799",
+      "name": "People Advisory Manager - UK & Belgium",
+      "uuid": "b15ac2d4-ef96-45ae-b169-c790eb6bb667",
+      "jobAdId": "ea8178ed-a630-47e4-8c9f-37286451430f",
+      "defaultJobAd": true,
+      "refNumber": "JREQ 13283",
+      "company": {
+        "identifier": "Sportradar",
+        "name": "Sportradar"
+      },
+      "releasedDate": "2026-11-27T10:36:07.258Z",
+      "location": {
+        "city": "London",
+        "country": "gb",
+        "address": "88 Wood Street",
+        "remote": false,
+        "hybrid": false,
+        "fullLocation": "London, , United Kingdom"
+      },
+      "industry": {
+        "id": "sports",
+        "label": "Sports"
+      },
+      "department": {},
+      "function": {
+        "id": "human_resources",
+        "label": "Human Resources"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "mid_senior_level",
+        "label": "Mid-Senior Level"
+      },
+      "customField": [
+        {
+          "fieldId": "6384c6c1ecc9e5737721e0a6",
+          "fieldLabel": "Worker Type",
+          "valueId": "d831fabd-f110-4e52-a591-ce1ebe7213c1",
+          "valueLabel": "Employee"
+        },
+        {
+          "fieldId": "6384c9ff9ebbcb3a0363c656",
+          "fieldLabel": "Departments",
+          "valueId": "People_Department",
+          "valueLabel": "People (Department)"
+        },
+        {
+          "fieldId": "6390b69338f73208c321f07b",
+          "fieldLabel": "Worker Sub Type",
+          "valueId": "cae99c68-536b-4a1c-a4fc-b10cd1b1830f",
+          "valueLabel": "Permanent"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "gb",
+          "valueLabel": "United Kingdom"
+        },
+        {
+          "fieldId": "6384c828ce6b193502ea2979",
+          "fieldLabel": "Is Evergreen",
+          "valueId": "b6b73525-3491-44ec-afd3-a53e6c53236e",
+          "valueLabel": "No"
+        },
+        {
+          "fieldId": "62a80e0f37d38e3f95c653a0",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "Sportradar"
+        },
+        {
+          "fieldId": "6384c907ccf64b1805b2c1ee",
+          "fieldLabel": "Time Type",
+          "valueId": "9f17158e-f94a-4a1f-9af6-fb67a9cef1f3",
+          "valueLabel": "Full time"
+        },
+        {
+          "fieldId": "6384c8113c1ab1024cb95072",
+          "fieldLabel": "Recruiting Start Date",
+          "valueLabel": "2026-11-13"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/Sportradar/postings/744000164006799",
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      }
+    }
+  ]
+}

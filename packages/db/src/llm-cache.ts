@@ -11,7 +11,12 @@ export async function llmCacheGet<T>(db: Db, kind: string, key: string): Promise
   return row ? (row.value as T) : undefined;
 }
 
-export async function llmCacheSet(db: Db, kind: string, key: string, value: unknown): Promise<void> {
+export async function llmCacheSet(
+  db: Db,
+  kind: string,
+  key: string,
+  value: unknown,
+): Promise<void> {
   await db
     .insert(llmCache)
     .values({ kind, key, value })

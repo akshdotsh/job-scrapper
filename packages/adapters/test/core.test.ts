@@ -82,7 +82,9 @@ describe('greenhouse', () => {
 
 describe('lever', () => {
   it('maps the fixture to RawJob, including workplace type and salary range', async () => {
-    const adapter = createLeverAdapter(fakeHttp([{ url: LEVER_URL, fixture: 'lever-spotify.json' }]));
+    const adapter = createLeverAdapter(
+      fakeHttp([{ url: LEVER_URL, fixture: 'lever-spotify.json' }]),
+    );
     const jobs = await adapter.fetchJobs('spotify');
     if (!jobs) throw new Error('expected jobs');
     expectWellFormed(jobs);

@@ -4,14 +4,22 @@ A job board that syncs openings from company ATS feeds, job boards and careers p
 
 ## Layout
 - apps/web: Next.js App Router site
-- apps/worker: CLI for sync, discover, alerts
+- apps/worker: CLI for sync, discover, alerts, score, draft, send, replies, apply
+- apps/mail-mcp: MCP server `mail` over the Gmail API
 - packages/db: Drizzle schema, migrations, queries
 - packages/adapters: one file per source, plus fixtures/
+- packages/normalizer: raw job to common shape, dedupe key
+- packages/crawler: polite fetcher, ATS detection, custom careers-page ladder
+- packages/agent: Claude client, scoring, contacts, drafting, sending rules, form filling
 
 ## Commands
-- pnpm dev | build | test | lint
-- pnpm db:migrate
-- pnpm worker sync | discover | fetch <provider> <slug>
+- pnpm dev | build | test | lint | typecheck
+- pnpm db:up | db:migrate | db:seed
+- pnpm worker sync | discover | fetch <provider> <slug> | geo:import | alerts
+- pnpm worker score | draft | send | replies | apply
+- pnpm mail-mcp
+- On this machine plain `pnpm` is broken: use `corepack pnpm ...`.
+- Tests need Postgres running: `pnpm db:up` (Docker).
 
 ## Rules
 - TypeScript strict. No `any`. Validate every external response with Zod.

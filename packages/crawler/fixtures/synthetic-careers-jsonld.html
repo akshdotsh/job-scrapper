@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- SYNTHETIC fixture, written by hand for the JSON-LD tests. Not a capture of any real site. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Careers at Acme Rockets</title>
+
+    <!-- A: not a job at all -->
+    <script type="application/ld+json">
+      { "@context": "https://schema.org", "@type": "Organization", "name": "Acme Rockets", "url": "https://acme.test" }
+    </script>
+
+    <!-- B: broken JSON (trailing comma), must be skipped without failing the page -->
+    <script type="application/ld+json">
+      { "@context": "https://schema.org", "@type": "JobPosting", "title": "Broken Block", }
+    </script>
+
+    <!-- C: @graph with one posting among other nodes -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "WebSite", "name": "Acme Rockets", "url": "https://acme.test" },
+          {
+            "@type": "JobPosting",
+            "title": " Propulsion Engineer ",
+            "description": "<p>Design and test <strong>engines</strong> for small launch vehicles.</p>",
+            "identifier": "ENG-101",
+            "url": "/careers/eng-101",
+            "datePosted": "2026-11-03",
+            "employmentType": ["FULL_TIME", "CONTRACTOR"],
+            "hiringOrganization": { "@type": "Organization", "name": "Acme Rockets", "sameAs": "https://acme.test", "logo": "/img/logo.png" },
+            "jobLocation": [
+              { "@type": "Place", "address": { "@type": "PostalAddress", "addressLocality": "Toulouse", "addressRegion": "Occitanie", "addressCountry": "FR" } },
+              { "@type": "Place", "address": { "@type": "PostalAddress", "addressLocality": "Bremen", "addressRegion": null, "addressCountry": { "@type": "Country", "name": "Germany" } } }
+            ],
+            "baseSalary": {
+              "@type": "MonetaryAmount",
+              "currency": "EUR",
+              "value": { "@type": "QuantitativeValue", "minValue": 65000, "maxValue": "85,000", "unitText": "YEAR" }
+            }
+          }
+        ]
+      }
+    </script>
+
+    <!-- D: a top-level array; @type as an array; a remote job; an entity-escaped description -->
+    <script type="application/ld+json">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": ["JobPosting", "Thing"],
+          "title": "Support Specialist",
+          "description": "<p>Help customers by chat and email.</p>",
+          "url": "http://acme.test/careers/support-specialist",
+          "datePosted": "2026-11-18T08:30:00+05:30",
+          "employmentType": "PART_TIME",
+          "jobLocationType": "TELECOMMUTE",
+          "applicantLocationRequirements": [
+            { "@type": "Country", "name": "India" },
+            { "@type": "Country", "name": "Sri Lanka" }
+          ],
+          "baseSalary": { "@type": "MonetaryAmount", "currency": "USD", "value": { "@type": "QuantitativeValue", "value": 45, "unitText": "HOUR" } },
+          "hiringOrganization": "Acme Rockets"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "JobPosting",
+          "title": "Office Manager",
+          "description": "&lt;p&gt;Keep the Pune office running.&lt;/p&gt;",
+          "jobLocation": { "@type": "Place", "name": "Pune office", "address": "Baner Road, Pune, India" },
+          "baseSalary": "Competitive, paid monthly"
+        }
+      ]
+    </script>
+
+    <!-- E: a raw line break inside a string, common in hand-edited templates -->
+    <script type="application/ld+json">
+      {"@context": "https://schema.org", "@type": "JobPosting", "title": "Flight Software Engineer", "identifier": {"@type": "PropertyValue", "name": "Acme Rockets", "value": "SW-7"}, "description": "<p>Write the code that flies.
+      Mostly Rust.</p>", "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Remote", "addressCountry": "US"}}}
+    </script>
+
+    <!-- F: postings nested in an ItemList -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "@type": "https://schema.org/JobPosting",
+              "title": "Launch Operations Intern",
+              "identifier": 4242,
+              "url": "https://acme.test/careers/launch-ops-intern",
+              "employmentType": "INTERN",
+              "jobLocation": { "@type": "Place", "address": { "@type": "PostalAddress", "addressLocality": "Kourou", "addressCountry": "GF" } },
+              "baseSalary": 1200
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <nav><a href="/">Home</a> <a href="/careers">Careers</a></nav>
+    <h1>Open roles</h1>
+    <ul>
+      <li><a href="/careers/eng-101">Propulsion Engineer</a></li>
+      <li><a href="/careers/support-specialist">Support Specialist</a></li>
+    </ul>
+  </body>
+</html>

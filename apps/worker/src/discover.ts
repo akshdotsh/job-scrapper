@@ -139,7 +139,7 @@ export async function discoverSources(
     [...pending].map((company) =>
       limit(async () => {
         const now = deps.now?.() ?? new Date();
-        let note: string | null = null;
+        let note: string | null;
         try {
           const result = await detectSourceForWebsite(company.website, {
             fetcher: deps.fetcher,
@@ -156,7 +156,9 @@ export async function discoverSources(
               .onConflictDoNothing();
             summary.found += 1;
             summary.byProvider[provider] = (summary.byProvider[provider] ?? 0) + 1;
-            deps.log?.(`${company.name}: ${provider} ${slug ?? url} (${result.found.jobCount} jobs)`);
+            deps.log?.(
+              `${company.name}: ${provider} ${slug ?? url} (${result.found.jobCount} jobs)`,
+            );
           } else {
             summary.notFound += 1;
           }

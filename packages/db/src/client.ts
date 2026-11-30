@@ -19,7 +19,10 @@ export function requireDatabaseUrl(): string {
   return url;
 }
 
-export function connect(url: string = requireDatabaseUrl(), options: { max?: number } = {}): DbHandle {
+export function connect(
+  url: string = requireDatabaseUrl(),
+  options: { max?: number } = {},
+): DbHandle {
   const sql = postgres(url, {
     max: options.max ?? 10,
     onnotice: () => undefined,

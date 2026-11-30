@@ -8,7 +8,14 @@ import { createTestDb, type TestDb } from '@branchroles/db/testing';
 import { clearGeocodeMemo } from '../src/sync/geocode';
 import { runSync, syncSource } from '../src/sync/pipeline';
 import type { SyncDeps } from '../src/sync/types';
-import { fakeRegistry, fakeSource, manyJobs, rawJob, stubNormalize, type FakeSource } from './helpers';
+import {
+  fakeRegistry,
+  fakeSource,
+  manyJobs,
+  rawJob,
+  stubNormalize,
+  type FakeSource,
+} from './helpers';
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -73,7 +80,11 @@ async function jobsOf(source: Source) {
 }
 
 async function runsOf(source: Source) {
-  return t.db.select().from(fetchRuns).where(eq(fetchRuns.sourceId, source.id)).orderBy(fetchRuns.id);
+  return t.db
+    .select()
+    .from(fetchRuns)
+    .where(eq(fetchRuns.sourceId, source.id))
+    .orderBy(fetchRuns.id);
 }
 
 /** Runs one sync against the freshest copy of the source row, like the real picker does. */
@@ -366,21 +377,36 @@ describe('sync: locations, contacts, boards and dedupe', () => {
     if (!boardSource) throw new Error('no board source');
 
     board.answer = [
-      rawJob('k1', { company: { name: 'Completely New Co', website: 'https://www.newco.example/about' } }),
-      rawJob('k2', { company: { name: 'Other Spelling', website: `https://acme${n}.com/careers` } }),
+      rawJob('k1', {
+        company: { name: 'Completely New Co', website: 'https://www.newco.example/about' },
+      }),
+      rawJob('k2', {
+        company: { name: 'Other Spelling', website: `https://acme${n}.com/careers` },
+      }),
       rawJob('k3', { company: { name: `acme ${n}`, website: 'https://remoteok.com/c/acme' } }),
       rawJob('k4', { company: null }),
     ];
     const outcome = await syncSource(deps, boardSource);
     expect(outcome).toMatchObject({ status: 'ok', found: 4, added: 3 });
 
-    const rows = await t.db.select().from(jobs).where(eq(jobs.sourceId, boardSource.id)).orderBy(jobs.sourceJobId);
+    const rows = await t.db
+      .select()
+      .from(jobs)
+      .where(eq(jobs.sourceId, boardSource.id))
+      .orderBy(jobs.sourceJobId);
     expect(rows.every((r) => r.attribution === 'Fake Board')).toBe(true);
     // Matched by domain, then by name; the board's own domain is never a company domain.
     expect(rows[1]?.companyId).toBe(source.companyId);
     expect(rows[2]?.companyId).toBe(source.companyId);
-    const [created] = await t.db.select().from(companies).where(eq(companies.id, rows[0]?.companyId ?? 0));
-    expect(created).toMatchObject({ name: 'Completely New Co', slug: 'completely-new-co', domain: 'newco.example' });
+    const [created] = await t.db
+      .select()
+      .from(companies)
+      .where(eq(companies.id, rows[0]?.companyId ?? 0));
+    expect(created).toMatchObject({
+      name: 'Completely New Co',
+      slug: 'completely-new-co',
+      domain: 'newco.example',
+    });
   });
 
   it('shows one row for the same job seen through the ATS and a board', async () => {
@@ -425,8 +451,14 @@ describe('runSync', () => {
     const due = await newSource();
     const later = await newSource();
     const dead = await newSource();
-    await t.db.update(sources).set({ nextFetchAt: new Date(clock.getTime() - HOUR) }).where(eq(sources.id, due.id));
-    await t.db.update(sources).set({ nextFetchAt: new Date(clock.getTime() + HOUR) }).where(eq(sources.id, later.id));
+    await t.db
+      .update(sources)
+      .set({ nextFetchAt: new Date(clock.getTime() - HOUR) })
+      .where(eq(sources.id, due.id));
+    await t.db
+      .update(sources)
+      .set({ nextFetchAt: new Date(clock.getTime() + HOUR) })
+      .where(eq(sources.id, later.id));
     await t.db
       .update(sources)
       .set({ nextFetchAt: new Date(clock.getTime() - HOUR), status: 'dead' })

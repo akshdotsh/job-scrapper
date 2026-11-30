@@ -59,9 +59,7 @@ if (isMain) {
   const handle = connect(requireDatabaseUrl(), { max: 1 });
   seed(handle.db)
     .then((r) => {
-      console.log(
-        `Seeded ${r.companies} companies, ${r.sources} new sources, ${r.cities} cities.`,
-      );
+      console.log(`Seeded ${r.companies} companies, ${r.sources} new sources, ${r.cities} cities.`);
     })
     .catch((err: unknown) => {
       console.error(err);

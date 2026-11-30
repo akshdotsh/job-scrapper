@@ -4,7 +4,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { HttpClient, HttpRequest, HttpResponse } from './http';
 
-export const FIXTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../fixtures');
+export const FIXTURES_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../fixtures',
+);
 
 export async function readFixture(name: string): Promise<string> {
   return readFile(path.join(FIXTURES_DIR, name), 'utf8');

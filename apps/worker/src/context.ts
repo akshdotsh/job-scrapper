@@ -43,7 +43,9 @@ export interface WorkerContext {
 
 const on = (value: string | undefined) => value === '1' || value === 'true';
 
-export async function createWorkerContext(env: NodeJS.ProcessEnv = process.env): Promise<WorkerContext> {
+export async function createWorkerContext(
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<WorkerContext> {
   const db = getDb();
   const http = createHttpClient();
   const fetcher = createPoliteFetcher();
@@ -114,7 +116,10 @@ export async function applyCustomResolution(
       .set({ closedAt: sql`now()` })
       .where(and(eq(jobs.sourceId, row.id), isNull(jobs.closedAt)));
     const reason = `Replaced by the ${provider} source ${slug ?? url ?? ''}`.trim();
-    await db.update(sources).set({ status: 'dead', deadReason: reason }).where(eq(sources.id, row.id));
+    await db
+      .update(sources)
+      .set({ status: 'dead', deadReason: reason })
+      .where(eq(sources.id, row.id));
     // Stops this run from also storing the jobs under the retired custom source.
     throw new SourceReplaced(reason);
   }

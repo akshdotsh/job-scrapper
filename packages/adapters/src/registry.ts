@@ -1,28 +1,14 @@
 // One place that knows every source. The rest of the system asks for an adapter by the
 // `provider` column of the sources table and never learns which ATS it is talking to.
 import { createAshbyAdapter } from './ashby';
+import { atsToSource } from './ats-source';
 import { createGreenhouseAdapter } from './greenhouse';
 import { createHttpClient, type HttpClient } from './http';
 import { createLeverAdapter } from './lever';
 import { createSecondWaveAdapters } from './second-wave';
 import type { AtsAdapter, SourceAdapter, SourceRef } from './types';
 
-/** Wraps a slug-only ATS adapter in the general SourceAdapter form. */
-export function atsToSource(adapter: AtsAdapter): SourceAdapter {
-  return {
-    provider: adapter.ats,
-    kind: 'ats',
-    attribution: null,
-    async fetch(ref) {
-      if (!ref.slug) throw new Error(`${adapter.ats} source has no slug`);
-      return adapter.fetchJobs(ref.slug);
-    },
-    detect(urlOrHtml) {
-      const slug = adapter.detect(urlOrHtml);
-      return slug ? { slug, url: null } : null;
-    },
-  };
-}
+export { atsToSource };
 
 export interface Registry {
   get(provider: string): SourceAdapter | undefined;

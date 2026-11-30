@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "totalCount": 7
+  },
+  "result": [
+    {
+      "id": "74",
+      "jobOpeningName": "Site Reliability Engineer",
+      "departmentId": "18710",
+      "departmentLabel": "Technology",
+      "employmentStatusLabel": "Active",
+      "employmentType": null,
+      "location": {
+        "city": "Vancouver",
+        "state": "British Columbia"
+      },
+      "atsLocation": {
+        "country": null,
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "2"
+    },
+    {
+      "id": "76",
+      "jobOpeningName": "Regional Sales Director",
+      "departmentId": "18840",
+      "departmentLabel": "Sales: Enterprise",
+      "employmentStatusLabel": "Active",
+      "employmentType": null,
+      "location": {
+        "city": null,
+        "state": null
+      },
+      "atsLocation": {
+        "country": "United States",
+        "state": "California",
+        "province": null,
+        "city": "San Francisco"
+      },
+      "isRemote": null,
+      "locationType": "1"
+    },
+    {
+      "id": "82",
+      "jobOpeningName": "Client Account Management",
+      "departmentId": "18717",
+      "departmentLabel": "Sales: Parking",
+      "employmentStatusLabel": "Active",
+      "employmentType": null,
+      "location": {
+        "city": null,
+        "state": null
+      },
+      "atsLocation": {
+        "country": "United Kingdom",
+        "state": null,
+        "province": null,
+        "city": null
+      },
+      "isRemote": null,
+      "locationType": "1"
+    }
+  ]
+}

@@ -24,6 +24,7 @@ export async function createTestDb(): Promise<TestDb> {
     throw new Error(
       `Could not reach the test Postgres at ${TEST_ADMIN_URL}. Start it with "pnpm db:up" ` +
         `(docker compose) or set TEST_DATABASE_URL. Cause: ${String(err)}`,
+      { cause: err },
     );
   }
   await admin.end({ timeout: 5 });

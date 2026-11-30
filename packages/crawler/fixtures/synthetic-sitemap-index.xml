@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC fixture: a sitemap index with four children, one of them about jobs. -->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>https://acme.test/sitemap-pages.xml</loc></sitemap>
+  <sitemap><loc>https://acme.test/sitemap-blog.xml</loc><lastmod>2026-11-20</lastmod></sitemap>
+  <sitemap><loc>https://acme.test/sitemap-products.xml</loc></sitemap>
+  <sitemap><loc>https://acme.test/sitemap-careers.xml</loc></sitemap>
+</sitemapindex>

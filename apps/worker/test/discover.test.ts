@@ -49,7 +49,12 @@ describe('importYcCompanies', () => {
     expect(first.imported).toBeGreaterThanOrEqual(3);
 
     const [gusto] = await t.db.select().from(companies).where(eq(companies.domain, 'gusto.com'));
-    expect(gusto).toMatchObject({ name: 'Gusto', slug: 'gusto', ycBatch: 'W12', website: 'https://gusto.com' });
+    expect(gusto).toMatchObject({
+      name: 'Gusto',
+      slug: 'gusto',
+      ycBatch: 'W12',
+      website: 'https://gusto.com',
+    });
 
     const second = await importYcCompanies(t.db, http);
     expect(second.imported).toBe(0);
@@ -63,18 +68,36 @@ describe('importYcCompanies', () => {
 });
 
 function page(url: string, text: string, status = 200): PoliteResponse {
-  return { status, text, contentType: 'text/html', etag: null, lastModified: null, url, blockedByRobots: false };
+  return {
+    status,
+    text,
+    contentType: 'text/html',
+    etag: null,
+    lastModified: null,
+    url,
+    blockedByRobots: false,
+  };
 }
 
 describe('discoverSources', () => {
   it('finds the ATS on a careers page, confirms it against the feed and inserts the source', async () => {
     const [withAts] = await t.db
       .insert(companies)
-      .values({ name: 'Figma', slug: 'figma-test', domain: 'figma.example', website: 'https://figma.example' })
+      .values({
+        name: 'Figma',
+        slug: 'figma-test',
+        domain: 'figma.example',
+        website: 'https://figma.example',
+      })
       .returning();
     const [without] = await t.db
       .insert(companies)
-      .values({ name: 'Zzyzx Qrstuv', slug: 'zzyzx', domain: 'zzyzx.example', website: 'https://zzyzx.example' })
+      .values({
+        name: 'Zzyzx Qrstuv',
+        slug: 'zzyzx',
+        domain: 'zzyzx.example',
+        website: 'https://zzyzx.example',
+      })
       .returning();
     if (!withAts || !without) throw new Error('setup failed');
 
@@ -102,10 +125,17 @@ describe('discoverSources', () => {
     await t.db.update(companies).set({ detectCheckedAt: null }).where(eq(companies.id, without.id));
 
     const summary = await discoverSources({ db: t.db, fetcher, registry });
-    expect(summary).toMatchObject({ checked: 2, found: 1, notFound: 1, byProvider: { greenhouse: 1 } });
+    expect(summary).toMatchObject({
+      checked: 2,
+      found: 1,
+      notFound: 1,
+      byProvider: { greenhouse: 1 },
+    });
 
     const rows = await t.db.select().from(sources).where(eq(sources.companyId, withAts.id));
-    expect(rows).toMatchObject([{ kind: 'ats', provider: 'greenhouse', slug: 'figma', status: 'active' }]);
+    expect(rows).toMatchObject([
+      { kind: 'ats', provider: 'greenhouse', slug: 'figma', status: 'active' },
+    ]);
     expect(await t.db.select().from(sources).where(eq(sources.companyId, without.id))).toEqual([]);
 
     // Resumable: a second run has nothing left to check.

@@ -1,0 +1,36 @@
+# Runs the sync every 6 hours (docs/GUIDE.md "Deployment, scheduling and cost").
+# Secrets to add in the repository settings: DATABASE_URL (required), and optionally
+# RESEND_API_KEY, ALERT_EMAIL, ALERT_FROM, SITE_URL, CONTACT_EMAIL, ANTHROPIC_API_KEY.
+name: sync
+
+on:
+  schedule:
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+      ALERT_FROM: ${{ secrets.ALERT_FROM }}
+      SITE_URL: ${{ secrets.SITE_URL }}
+      CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+      - run: pnpm worker sync

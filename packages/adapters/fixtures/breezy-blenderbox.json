@@ -1,0 +1,148 @@
+[
+  {
+    "id": "11b55c4e2019",
+    "friendly_id": "11b55c4e2019-python-technical-architect",
+    "name": "Python Technical Architect",
+    "url": "https://blenderbox.breezy.hr/p/11b55c4e2019-python-technical-architect",
+    "published_date": "2024-06-24T20:34:40.494Z",
+    "type": {
+      "id": "fullTime",
+      "name": "Full-Time"
+    },
+    "location": {
+      "country": {
+        "name": "United States",
+        "id": "US"
+      },
+      "primary": true,
+      "is_remote": true,
+      "remote_details": {
+        "value": "remote-location",
+        "label": "Fully remote, within chosen location(s)"
+      },
+      "name": "United States"
+    },
+    "department": "Engineering",
+    "salary": "$125,000 – $170,000 / year",
+    "company": {
+      "name": "Blenderbox",
+      "logo_url": "https://gallery-cdn.breezy.hr/1261b3fb-f673-4a5f-bf97-e6a8b7fd7d61/logotype-only.png",
+      "friendly_id": "blenderbox",
+      "isMultipleLocationsEnabled": true
+    },
+    "locations": [
+      {
+        "country": {
+          "name": "United States",
+          "id": "US"
+        },
+        "primary": true,
+        "is_remote": true,
+        "remote_details": {
+          "value": "remote-location",
+          "label": "Fully remote, within chosen location(s)"
+        },
+        "name": "United States",
+        "id": "6220f95c913c"
+      }
+    ]
+  },
+  {
+    "id": "11fce19020eb",
+    "friendly_id": "11fce19020eb-senior-net-software-engineer-contract-remote",
+    "name": "Senior .NET Software Engineer (Contract / Remote)",
+    "url": "https://blenderbox.breezy.hr/p/11fce19020eb-senior-net-software-engineer-contract-remote",
+    "published_date": "2024-06-24T20:52:51.969Z",
+    "type": {
+      "id": "contract",
+      "name": "Contract"
+    },
+    "location": {
+      "country": {
+        "name": "United States",
+        "id": "US"
+      },
+      "primary": true,
+      "is_remote": true,
+      "remote_details": {
+        "value": "remote-location",
+        "label": "Fully remote, within chosen location(s)"
+      },
+      "name": "United States",
+      "id": "d180e8a7e273"
+    },
+    "department": "Engineering",
+    "salary": "",
+    "company": {
+      "name": "Blenderbox",
+      "logo_url": "https://gallery-cdn.breezy.hr/1261b3fb-f673-4a5f-bf97-e6a8b7fd7d61/logotype-only.png",
+      "friendly_id": "blenderbox",
+      "isMultipleLocationsEnabled": true
+    },
+    "locations": [
+      {
+        "country": {
+          "name": "United States",
+          "id": "US"
+        },
+        "primary": true,
+        "is_remote": true,
+        "remote_details": {
+          "value": "remote-location",
+          "label": "Fully remote, within chosen location(s)"
+        },
+        "name": "United States",
+        "id": "d180e8a7e273"
+      }
+    ]
+  },
+  {
+    "id": "0cc5617a068d",
+    "friendly_id": "0cc5617a068d-senior-digital-project-manager",
+    "name": "Senior Digital Project Manager",
+    "url": "https://blenderbox.breezy.hr/p/0cc5617a068d-senior-digital-project-manager",
+    "published_date": "2026-01-07T01:34:49.000Z",
+    "type": {
+      "id": "fullTime",
+      "name": "Full-Time"
+    },
+    "location": {
+      "country": {
+        "name": "United States",
+        "id": "US"
+      },
+      "primary": true,
+      "is_remote": true,
+      "name": "United States",
+      "id": "0fdd126ef41e",
+      "remote_details": {
+        "value": "remote-location",
+        "label": "Fully remote, within chosen location(s)"
+      }
+    },
+    "department": null,
+    "salary": "$120,000 – $160,000 / year",
+    "company": {
+      "name": "Blenderbox",
+      "logo_url": "https://gallery-cdn.breezy.hr/1261b3fb-f673-4a5f-bf97-e6a8b7fd7d61/logotype-only.png",
+      "friendly_id": "blenderbox",
+      "isMultipleLocationsEnabled": true
+    },
+    "locations": [
+      {
+        "country": {
+          "name": "United States",
+          "id": "US"
+        },
+        "primary": true,
+        "is_remote": true,
+        "name": "United States",
+        "id": "0fdd126ef41e",
+        "remote_details": {
+          "value": "remote-location",
+          "label": "Fully remote, within chosen location(s)"
+        }
+      }
+    ]
+  }
+]

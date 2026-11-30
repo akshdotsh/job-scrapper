@@ -1,0 +1,54 @@
+[
+  {
+    "uuid": "96601a74-e7b6-469d-8c69-6fdfd1c83bc0",
+    "name": "Account Executive, Accountant Channel (East Coast)",
+    "department": {
+      "id": "Sales",
+      "label": "Sales"
+    },
+    "url": "https://ats.rippling.com/rippling/jobs/96601a74-e7b6-469d-8c69-6fdfd1c83bc0",
+    "workLocation": {
+      "label": "SC",
+      "id": "SC"
+    }
+  },
+  {
+    "uuid": "96601a74-e7b6-469d-8c69-6fdfd1c83bc0",
+    "name": "Account Executive, Accountant Channel (East Coast)",
+    "department": {
+      "id": "Sales",
+      "label": "Sales"
+    },
+    "url": "https://ats.rippling.com/rippling/jobs/96601a74-e7b6-469d-8c69-6fdfd1c83bc0",
+    "workLocation": {
+      "label": "NC",
+      "id": "NC"
+    }
+  },
+  {
+    "uuid": "96601a74-e7b6-469d-8c69-6fdfd1c83bc0",
+    "name": "Account Executive, Accountant Channel (East Coast)",
+    "department": {
+      "id": "Sales",
+      "label": "Sales"
+    },
+    "url": "https://ats.rippling.com/rippling/jobs/96601a74-e7b6-469d-8c69-6fdfd1c83bc0",
+    "workLocation": {
+      "label": "VA",
+      "id": "VA"
+    }
+  },
+  {
+    "uuid": "03f06c72-3459-477f-85f6-558e15a7c992",
+    "name": "Senior Engineering Manager, Travel",
+    "department": {
+      "id": "Engineering",
+      "label": "Engineering"
+    },
+    "url": "https://ats.rippling.com/rippling/jobs/03f06c72-3459-477f-85f6-558e15a7c992",
+    "workLocation": {
+      "label": "New York, NY",
+      "id": "New York, NY"
+    }
+  }
+]

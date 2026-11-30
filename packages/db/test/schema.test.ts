@@ -60,9 +60,7 @@ describe('migrations', () => {
   });
 
   it('match the Drizzle schema column for column', async () => {
-    const tables = (Object.values(schema) as unknown[]).filter((v): v is PgTable =>
-      is(v, PgTable),
-    );
+    const tables = (Object.values(schema) as unknown[]).filter((v): v is PgTable => is(v, PgTable));
     expect(tables.length).toBeGreaterThanOrEqual(17);
     for (const table of tables) {
       const config = getTableConfig(table);

@@ -1,0 +1,41 @@
+{
+  "_comment": "SYNTHETIC fixture, written by hand: the kind of JSON a careers page loads from its own API.",
+  "meta": { "total": 4, "page": 1 },
+  "departments": [
+    { "id": 1, "name": "Engineering" },
+    { "id": 2, "name": "Design" },
+    { "id": 3, "name": "Sales" },
+    { "id": 4, "name": "Operations" },
+    { "id": 5, "name": "People" }
+  ],
+  "data": {
+    "jobs": [
+      {
+        "id": 9001,
+        "title": "Backend Engineer",
+        "url": "/careers/9001-backend-engineer",
+        "location": { "name": "Berlin, Germany" },
+        "department": { "id": 1, "name": "Engineering" },
+        "employmentType": "Full-time",
+        "publishedAt": "2026-11-20T09:00:00Z",
+        "description": "<p>Build the booking API.</p>"
+      },
+      {
+        "id": "9002",
+        "title": "Product Designer",
+        "absolute_url": "https://acme.test/careers/9002-product-designer",
+        "locations": ["London", { "city": "Lisbon", "country": "Portugal" }],
+        "team": "Design",
+        "remote": true,
+        "created_at": 1795000000
+      },
+      {
+        "id": 9003,
+        "title": "Account Executive",
+        "url": "http://acme.test/careers/9003-account-executive",
+        "city": "Mumbai"
+      },
+      { "id": 9004, "title": "Listed without a link", "location": "Pune" }
+    ]
+  }
+}
