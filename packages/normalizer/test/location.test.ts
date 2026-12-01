@@ -261,3 +261,32 @@ describe('parseLocation: the source country hint', () => {
     expect(parsed.hasRegion).toBe(true);
   });
 });
+
+describe('country-code prefixes and "or" in any case, as on the Stripe board', () => {
+  it.each([
+    ['US-San Francisco, US- New York, US-Chicago', ['US']],
+    ['US-NYC', ['US']],
+    ['US-SF-HQ', ['US']],
+    ['US-Seattle, US-Chicago', ['US']],
+    ['CA-Toronto; CA-Remote', ['CA']],
+    ['CA-Remote', ['CA']],
+    ['US-Remote', ['US']],
+    ['IN-Bengaluru', ['IN']],
+    ['UK-London', ['GB']],
+    ['Sydney Or Melbourne', ['AU']],
+    ['London OR Dublin', ['GB', 'IE']],
+    ['San Francisco Or New York', ['US']],
+  ])('%s -> %j', (text, countries) => {
+    expect(parseLocation(text).countries).toEqual(countries);
+  });
+
+  it('reads the city behind a prefix', () => {
+    expect(parseLocation('CA-Toronto').locations).toEqual([{ city: 'Toronto', country: 'CA' }]);
+    expect(parseLocation('US-SF-HQ').locations).toEqual([{ city: 'San Francisco', country: 'US' }]);
+  });
+
+  it('does not treat "US-based" or a hyphenated word as a prefixed place', () => {
+    expect(parseLocation('US-based').countries).toEqual(['US']);
+    expect(parseLocation('Stratford-upon-Avon, UK').countries).toEqual(['GB']);
+  });
+});

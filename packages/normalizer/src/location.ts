@@ -81,9 +81,54 @@ type Token =
   | { kind: 'unknown'; text: string }
   | { kind: 'place'; text: string; city: CityHit | null; area: AreaHit | null };
 
+/** Country codes some boards put in front of a place: "US-San Francisco", "CA-Toronto". */
+const PREFIX_COUNTRY: Record<string, string> = {
+  US: 'United States',
+  USA: 'United States',
+  CA: 'Canada',
+  UK: 'United Kingdom',
+  GB: 'United Kingdom',
+  IE: 'Ireland',
+  IN: 'India',
+  DE: 'Germany',
+  FR: 'France',
+  NL: 'Netherlands',
+  ES: 'Spain',
+  SE: 'Sweden',
+  CH: 'Switzerland',
+  PL: 'Poland',
+  AU: 'Australia',
+  NZ: 'New Zealand',
+  SG: 'Singapore',
+  JP: 'Japan',
+  BR: 'Brazil',
+  MX: 'Mexico',
+  IL: 'Israel',
+  AE: 'United Arab Emirates',
+};
+const PREFIXED_PLACE = new RegExp(
+  String.raw`(?<![A-Za-z-])(${Object.keys(PREFIX_COUNTRY).join('|')})-\s?([A-Za-z][A-Za-z .'-]*)`,
+  'g',
+);
+
+/** "US-SF-HQ" -> "SF, United States"; "CA-Remote" -> "Remote, Canada". */
+function expandCountryPrefix(text: string): string {
+  return text.replace(PREFIXED_PLACE, (_m, code: string, rest: string) => {
+    const place = rest
+      .split('-')
+      .map((part) => part.trim())
+      .filter(
+        (part) => part && !/^(?:hq|west|east|central|north|south|based|only|wide)$/i.test(part),
+      )
+      .join(' ');
+    const country = PREFIX_COUNTRY[code] ?? code;
+    return place ? `${place}, ${country}` : country;
+  });
+}
+
 function prepare(text: string): string {
   return (
-    text
+    expandCountryPrefix(text)
       // Non-breaking and thin spaces become plain ones; line breaks stay as separators.
       .replace(/[^\S\n]/g, ' ')
       .replace(/\bWashington,?\s+D\.?\s?C\.?(?![A-Za-z])/gi, 'Washington DC')
@@ -99,7 +144,7 @@ function prepare(text: string): string {
 
 function splitSegments(text: string): string[] {
   return text
-    .split(/[;•·|\n/]|\s[-–—]\s|\s+or\s+|\s+and\/or\s+/)
+    .split(/[;•·|\n/]|\s[-–—]\s|\s+or\s+|\s+and\/or\s+/i)
     .map((s) => s.trim())
     .filter(Boolean);
 }

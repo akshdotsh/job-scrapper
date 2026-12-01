@@ -62,6 +62,8 @@ const PLAUSIBLE_USD: Record<StoredSalaryPeriod, [number, number]> = {
   month: [80, 250_000],
   hour: [1, 2_000],
 };
+/** An "up to" figure below this (in dollars) is a benefit cap, whatever wording surrounds it. */
+const BENEFIT_CAP_USD: Record<StoredSalaryPeriod, number> = { year: 10_000, month: 800, hour: 5 };
 /** Without a stated period, only a figure this large (in dollars) is read as yearly. */
 const YEARLY_WITHOUT_PERIOD_USD = 10_000;
 /** "Hourly base pay rate stated below … $46": how far back a period word is looked for. */
@@ -93,7 +95,7 @@ const PERIOD_BEFORE: [RegExp, AnyPeriod][] = [
 const POSITIVE =
   /salar(?:y|ies)|compensation|\bpay\b|\bpaid\b|\bbase\b|\bote\b|on[- ]target|\bctc\b|remuneration|\bwages?\b|\brate\b|\bearn|package|\brange\b|gehalt|vergütung|rémunération|salaire/i;
 const NEGATIVE_BEFORE =
-  /rais(?:e[ds]?|ing)|fund(?:ing|ed|s)?\b|series [a-f]\b|valu(?:ation|ed)|revenue|\barr\b|\bgmv\b|invest|backed|budget|bonus|allowance|reimburs|\bgrants?\b|saved?\b|saving|processed|transactions|quota|portfolio|assets|donat|prize|discount|401|pipeline|customers|users|sales of|\bhra\b|coverage|insurance|tuition|lifetime|wellness|fertility|childcare|commuter|relocation/i;
+  /rais(?:e[ds]?|ing)|fund(?:ing|ed|s)?\b|series [a-f]\b|valu(?:ation|ed)|revenue|\barr\b|\bgmv\b|invest|backed|budget|bonus|allowance|reimburs|\bgrants?\b|saved?\b|saving|processed|transactions|quota|portfolio|assets|donat|prize|discount|401|pipeline|customers|users|sales of|\bhra\b|coverage|insurance|tuition|lifetime|wellness|fertility|childcare|commuter|relocation|\bmatch(?:es|ing)?\b|retirement|contribut|pension|eligible pay/i;
 const NEGATIVE_AFTER =
   /^\s*(?:(?:per|a|an|\/)\s*\w+\s+|annual\s+|yearly\s+|monthly\s+)?(?:in\s+|of\s+|worth of\s+)?(?:(?:sign(?:ing)?[- ]on|signing|referral|retention|performance|annual|joining|welcome|relocation|wellness|learning|education|development|home[- ]office|remote[- ]work|equipment|tech|travel|co-?working|lunch|meal|health|fitness|gym|training|conference|book|internet|phone|commuter|childcare)\s+){0,2}(?:bonus|equity|stock|rsus?|options|stipend|allowance|budget|reimbursement|credits?|funding|revenue|arr|quota|grant|deals?|discount|match)/i;
 
@@ -355,6 +357,16 @@ export function parseSalaryText(text: string, options: SalaryTextOptions): Salar
     }
 
     const stored = toStoredPeriod(min, max, period);
+    // "up to $2,000 annually" or "up to 10 EUR a day" in a description is a benefit cap,
+    // not a salary: a small figure with only an upper bound is skipped.
+    if (
+      options.strict &&
+      stored.min === null &&
+      stored.max !== null &&
+      stored.max / (UNITS_PER_USD[currency] ?? 1) < BENEFIT_CAP_USD[stored.period]
+    ) {
+      continue;
+    }
     const check = stored.max ?? stored.min;
     if (check === null || !plausible(check, currency, stored.period)) continue;
     if (stored.min !== null && !plausible(stored.min, currency, stored.period)) continue;

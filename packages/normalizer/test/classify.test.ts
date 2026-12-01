@@ -238,3 +238,23 @@ describe('seniority', () => {
     expect(seniorityFromTitle(title)).toBe(seniority);
   });
 });
+
+describe('cases found by auditing real synced jobs', () => {
+  it.each([
+    ['RVP, Enterprise Sales Leader', 'lead'],
+    ['Executive Assistant to CEO (2026)', 'mid'],
+    ['Executive Assistant to the Chief Revenue Officer', 'mid'],
+    ['Chief of Staff', 'lead'],
+    ['Senior Executive Assistant to the CEO', 'senior'],
+  ] as const)('seniority of %s is %s', (title, expected) => {
+    expect(seniorityFromTitle(title)).toBe(expected);
+  });
+
+  it.each([
+    ['Software Intern, Autonomous Lab', 'engineering'],
+    ['Principal Compensation Partner', 'people'],
+    ['Software Sales Executive', 'sales'],
+  ] as const)('category of %s is %s', (title, expected) => {
+    expect(categoryFromTitle(title)).toBe(expected);
+  });
+});

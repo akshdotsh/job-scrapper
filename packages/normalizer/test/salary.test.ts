@@ -227,3 +227,36 @@ describe('salary: structured fields from the source', () => {
     expect(toStoredPeriod(null, 800, 'day')).toEqual({ min: null, max: 100, period: 'hour' });
   });
 });
+
+describe('benefit figures are not salaries', () => {
+  const benefits =
+    'A 401(k) retirement plan with an employer match of up to 1% of your eligible pay each pay ' +
+    'period up to $2,000 annually\n- Flexible time off, paid holidays, and more';
+
+  it('skips a retirement match and finds the real range elsewhere in the text', () => {
+    const text = `Salary range: $167,000 - $251,000 total target cash.\n\nBenefits:\n${benefits}`;
+    expect(parseSalaryText(text, { strict: true })).toMatchObject({
+      min: 167000,
+      max: 251000,
+      currency: 'USD',
+      period: 'year',
+    });
+    const reversed = `Benefits:\n${benefits}\n\nSalary range: $167,000 - $251,000 total target cash.`;
+    expect(parseSalaryText(reversed, { strict: true })).toMatchObject({ min: 167000, max: 251000 });
+  });
+
+  it('finds no salary when the only figure is a benefit cap', () => {
+    expect(parseSalaryText(benefits, { strict: true })).toBeNull();
+    expect(
+      parseSalaryText('We pay for courses, up to $1,500 per year.', { strict: true }),
+    ).toBeNull();
+    expect(parseSalaryText('Lunch is paid for, up to 10 EUR a day.', { strict: true })).toBeNull();
+  });
+
+  it('still reads a real "up to" salary', () => {
+    expect(parseSalaryText('Salary: up to $180,000 per year', { strict: true })).toMatchObject({
+      min: null,
+      max: 180000,
+    });
+  });
+});

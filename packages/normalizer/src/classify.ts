@@ -24,7 +24,7 @@ const CATEGORY_RULES: [RegExp, Category][] = [
   ],
   [/\b(?:technical|engineering) (?:program|project) manager\b/, 'engineering'],
   [
-    /\bengineer(?:s|ing)?\b|\bdeveloper\b|\bprogrammer\b|\bsre\b|\bsde\b|\bswe\b|\bmember of technical staff\b|\bdev(?:sec)?ops\b|\barchitect\b|\bfull[- ]?stack\b|\bfront[- ]?end\b|\bback[- ]?end\b|\bqa\b|\bsdet\b|\bquality assurance\b|\btester\b|\bsys(?:tem|tems)? ?admin(?:istrator)?\b|\bdatabase administrator\b|\bdba\b|\bfirmware\b|\bembedded\b|\bcto\b|\btech(?:nical)? lead\b|\bsite reliability\b|\b(?:software|web|mobile|app|application|game|frontend|backend) develop|\bit (?:support|manager|administrator|specialist|technician|director|analyst|operations|helpdesk)\b|\b(?:information |cyber ?)security\b|\bsecurity (?:analyst|researcher|specialist|architect|lead|manager|officer|consultant)\b|\binfosec\b|\bpenetration test|\bnetwork (?:administrator|specialist|technician)\b|\bsalesforce (?:administrator|admin)\b|\bscrum master\b/,
+    /\bengineer(?:s|ing)?\b|\bdeveloper\b|\bprogrammer\b|\bsre\b|\bsde\b|\bswe\b|\bmember of technical staff\b|\bdev(?:sec)?ops\b|\barchitect\b|\bfull[- ]?stack\b|\bfront[- ]?end\b|\bback[- ]?end\b|\bqa\b|\bsdet\b|\bquality assurance\b|\btester\b|\bsys(?:tem|tems)? ?admin(?:istrator)?\b|\bdatabase administrator\b|\bdba\b|\bfirmware\b|\bembedded\b|\bcto\b|\btech(?:nical)? lead\b|\bsite reliability\b|\b(?:software|web|mobile|app|application|game|frontend|backend) develop|\bit (?:support|manager|administrator|specialist|technician|director|analyst|operations|helpdesk)\b|\b(?:information |cyber ?)security\b|\bsecurity (?:analyst|researcher|specialist|architect|lead|manager|officer|consultant)\b|\binfosec\b|\bpenetration test|\bnetwork (?:administrator|specialist|technician)\b|\bsalesforce (?:administrator|admin)\b|\bscrum master\b|\bsoftware (?:intern|co-?op|apprentice|trainee|graduate)\b/,
     'engineering',
   ],
   [
@@ -44,7 +44,7 @@ const CATEGORY_RULES: [RegExp, Category][] = [
     'finance',
   ],
   [
-    /\btalent\b|\bhuman resources\b|\bhr\b|\bhrbp\b|\bpeople\b|\blearning (?:and|&) development\b|\bl&d\b|\btotal rewards\b|\bcompensation (?:and|&) benefits\b|\bemployee (?:experience|relations|engagement)\b|\bworkplace experience\b|\bdiversity\b|\bdei\b/,
+    /\btalent\b|\bhuman resources\b|\bhr\b|\bhrbp\b|\bpeople\b|\blearning (?:and|&) development\b|\bl&d\b|\btotal rewards\b|\bcompensation (?:and|&) benefits\b|\bcompensation (?:partner|analyst|manager|lead|specialist|consultant)\b|\bemployee (?:experience|relations|engagement)\b|\bworkplace experience\b|\bdiversity\b|\bdei\b/,
     'people',
   ],
   [
@@ -89,7 +89,7 @@ export function categoryFromTitle(title: string): Category | null {
 const INTERN =
   /\bintern(?:ship)?\b|\btrainee\b|\bapprentice(?:ship)?\b|\bworking student\b|\bwerkstudent|\bco-?op\b/i;
 const LEAD =
-  /\blead\b(?! gen)|\bhead\b|\bdirector\b|\bvp\b|\b[sea]vp\b|\bvice president\b|\bchief\b|\bc[etfomi]o\b|\bciso\b|\bpresident\b|\b(?:engineering|senior|group|general|sr\.?) manager\b|\bmanager of\b|\bmanaging director\b/i;
+  /\blead\b(?! gen)|\bhead\b|\bdirector\b|\bvp\b|\b[searg]vp\b|\bvice president\b|\bchief\b|\bc[etfomi]o\b|\bciso\b|\bpresident\b|\b(?:engineering|senior|group|general|sr\.?) manager\b|\bmanager of\b|\bmanaging director\b/i;
 // "Staff" is a senior rung on the engineering ladder but a plain word in "Staff Accountant".
 const SENIOR =
   /\bsenior\b|\bsr\b\.?|\bprincipal\b|\bdistinguished\b|(?<!\b(?:of|technical|support|office|clinical|nursing|teaching|wait|bar|kitchen|store) )\bstaff\b(?! (?:accountant|nurse|writer|attorney|auditor|assistant|member|pharmacist|physician|reporter|photographer))/i;
@@ -100,7 +100,9 @@ const JUNIOR =
   /\bjunior\b|\bjr\b\.?|\bentry[- ]level\b|\bgraduate\b|\bnew grad\b|\bassociate\b|\bfresher\b|\bearly[- ]career\b/i;
 
 /** Seniority from the title; `mid` when the title says nothing. */
-export function seniorityFromTitle(title: string): Seniority {
+export function seniorityFromTitle(rawTitle: string): Seniority {
+  // "Executive Assistant to the CEO" is not a chief: whoever the role reports to is dropped.
+  const title = rawTitle.replace(/\b(assistant|secretary|coordinator)\s+to\s+.*$/i, '$1');
   if (INTERN.test(title)) return 'intern';
   if (LEAD.test(title)) return 'lead';
   if (SENIOR.test(title) || SENIOR_NUMERAL.test(title)) return 'senior';

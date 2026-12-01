@@ -84,12 +84,18 @@ company pages.
 ## 8. Removal requests
 
 - [ ] `/bot` is reachable without logging in and shows `CONTACT_EMAIL`.
-- [ ] When a company asks for removal, within a day: `update companies set opt_out = true
-    where domain = 'their-domain.com';` The next sync closes its jobs and stops fetching
-      its sources; opted-out companies are hidden from every listing immediately.
-- [ ] When a person asks you to stop emailing: `insert into suppression (email, reason)
-    values ('them@example.com', 'asked_to_stop');` Replies that say so are caught
-      automatically by `pnpm worker replies`.
+- [ ] When a company asks for removal, set its `opt_out` flag within a day (first statement
+      below). The next sync closes its jobs and stops fetching its sources; opted-out
+      companies are hidden from every listing immediately.
+- [ ] When a person asks you to stop emailing, add them to the suppression list (second
+      statement below). Replies that say so are caught automatically by
+      `pnpm worker replies`.
+
+```sql
+update companies set opt_out = true where domain = 'their-domain.com';
+
+insert into suppression (email, reason) values ('them@example.com', 'asked_to_stop');
+```
 
 ## 9. Things this build does not verify for you
 

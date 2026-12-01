@@ -7,9 +7,9 @@
     "node": ">=22.9"
   },
   "scripts": {
-    "dev": "pnpm --filter @branchroles/web dev",
-    "build": "pnpm typecheck && pnpm --filter @branchroles/web build",
-    "typecheck": "pnpm -r typecheck",
+    "dev": "corepack pnpm --filter @branchroles/web dev",
+    "build": "corepack pnpm typecheck && corepack pnpm --filter @branchroles/web build",
+    "typecheck": "corepack pnpm -r typecheck",
     "test": "vitest run",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
