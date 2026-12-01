@@ -13,7 +13,15 @@ import { and, eq, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
 import pLimit from 'p-limit';
 import { httpStatusOf, type RawJob, type SourceAdapter } from '@branchroles/adapters';
 import { CrawlStopError, CustomGiveUpError, SourceNotModified } from '@branchroles/crawler';
-import { companies, fetchRuns, jobs, sources, type Source } from '@branchroles/db';
+import {
+  companies,
+  contacts,
+  fetchRuns,
+  jobs,
+  sources,
+  type NewJob,
+  type Source,
+} from '@branchroles/db';
 import {
   companyDomainFromUrl,
   dedupeKey,
@@ -21,8 +29,9 @@ import {
   slugify,
   sourceRank,
   type NormalizedJob,
+  type ParsedLocation,
 } from '@branchroles/normalizer';
-import { writeJobLocations } from './geocode';
+import { writeJobLocationsBatch, type JobLocationsInput } from './geocode';
 import {
   EMPTY_GUARD_MIN_OPEN,
   EMPTY_RUNS_TO_CLOSE,
@@ -35,6 +44,10 @@ import {
 import type { DbLike, SourceOutcome, SyncDeps, SyncSummary, Tx } from './types';
 
 export const SYNC_CONCURRENCY = 10;
+
+/** Rows per multi-row insert, and ids per batched update. */
+const INSERT_CHUNK = 50;
+const ID_CHUNK = 1000;
 
 /** How long a job-board job stays open after it was last seen in the board's feed. */
 export const BOARD_STALE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -262,8 +275,12 @@ async function applyFeed(
   const attribution = source.attribution ?? adapter.attribution;
   const touchedKeys = new Set<string>();
   const inFeed = new Set<string>();
-  let added = 0;
   let changed = 0;
+  const inserts: { row: NewJob; locations: ParsedLocation[] }[] = [];
+  const updatedLocations: JobLocationsInput[] = [];
+  const unchangedIds: number[] = [];
+  const reopenIds: number[] = [];
+  const postingContacts = new Map<string, { companyId: number; email: string }>();
 
   for (const { raw, job } of feed) {
     const company = sourceCompany ?? (await resolveBoardCompany(tx, raw));
@@ -309,47 +326,80 @@ async function applyFeed(
     };
 
     const previous = existing.get(raw.sourceId);
-    let jobId: number;
     if (!previous) {
-      const [inserted] = await tx
-        .insert(jobs)
-        .values({
+      inserts.push({
+        row: {
           ...fields,
           publicId: publicId(source.id, raw.sourceId),
           sourceId: source.id,
           sourceJobId: raw.sourceId,
           firstSeenAt: now,
-        })
-        .returning({ id: jobs.id });
-      if (!inserted) throw new Error('insert returned no row');
-      jobId = inserted.id;
-      added += 1;
+        },
+        locations: job.locations,
+      });
       touchedKeys.add(key);
-      await writeJobLocations(tx, jobId, job.locations);
+    } else if (force || previous.contentHash !== job.contentHash || previous.dedupeKey !== key) {
+      // Rewritten in full; a closed job is reopened at the same time (rule 5).
+      await tx
+        .update(jobs)
+        .set({ ...fields, closedAt: null })
+        .where(eq(jobs.id, previous.id));
+      updatedLocations.push({ jobId: previous.id, locations: job.locations });
+      changed += 1;
+      touchedKeys.add(key);
+      touchedKeys.add(previous.dedupeKey);
+    } else if (previous.closedAt !== null) {
+      reopenIds.push(previous.id); // rule 5: reopen, do not duplicate
+      changed += 1;
+      touchedKeys.add(key);
     } else {
-      jobId = previous.id;
-      const reopened = previous.closedAt !== null; // rule 5: reopen, do not duplicate
-      if (force || previous.contentHash !== job.contentHash || previous.dedupeKey !== key) {
-        await tx
-          .update(jobs)
-          .set({ ...fields, closedAt: null })
-          .where(eq(jobs.id, jobId));
-        changed += 1;
-        touchedKeys.add(key);
-        touchedKeys.add(previous.dedupeKey);
-        await writeJobLocations(tx, jobId, job.locations);
-      } else if (reopened) {
-        await tx.update(jobs).set({ lastSeenAt: now, closedAt: null }).where(eq(jobs.id, jobId));
-        changed += 1;
-        touchedKeys.add(key);
-      } else {
-        // Hash same: only last_seen_at moves.
-        await tx.update(jobs).set({ lastSeenAt: now }).where(eq(jobs.id, jobId));
-      }
+      unchangedIds.push(previous.id); // hash same: only last_seen_at moves
     }
 
-    await storePostingContacts(tx, company.id, job.contactEmails);
+    for (const email of job.contactEmails.slice(0, 5)) {
+      postingContacts.set(`${company.id}|${email.toLowerCase()}`, {
+        companyId: company.id,
+        email: email.toLowerCase(),
+      });
+    }
   }
+
+  // Everything below is written in batches: against a hosted database every statement is a
+  // network round trip, and one per job makes a first sync take minutes per source.
+  for (let i = 0; i < inserts.length; i += INSERT_CHUNK) {
+    const chunk = inserts.slice(i, i + INSERT_CHUNK);
+    const created = await tx
+      .insert(jobs)
+      .values(chunk.map((item) => item.row))
+      .returning({ id: jobs.id, sourceJobId: jobs.sourceJobId });
+    if (created.length !== chunk.length) throw new Error('insert returned fewer rows than sent');
+    const idBySourceJobId = new Map(created.map((row) => [row.sourceJobId, row.id]));
+    await writeJobLocationsBatch(
+      tx,
+      chunk.map((item) => {
+        const jobId = idBySourceJobId.get(item.row.sourceJobId);
+        if (jobId === undefined) throw new Error('inserted job id not returned');
+        return { jobId, locations: item.locations };
+      }),
+      false,
+    );
+  }
+  const added = inserts.length;
+  await writeJobLocationsBatch(tx, updatedLocations, true);
+
+  for (let i = 0; i < unchangedIds.length; i += ID_CHUNK) {
+    await tx
+      .update(jobs)
+      .set({ lastSeenAt: now })
+      .where(inArray(jobs.id, unchangedIds.slice(i, i + ID_CHUNK)));
+  }
+  for (let i = 0; i < reopenIds.length; i += ID_CHUNK) {
+    await tx
+      .update(jobs)
+      .set({ lastSeenAt: now, closedAt: null })
+      .where(inArray(jobs.id, reopenIds.slice(i, i + ID_CHUNK)));
+  }
+  await storePostingContacts(tx, [...postingContacts.values()]);
 
   // Step 6: any open job from this source that was not in the feed is closed.
   // A job board's feed is a window onto its newest jobs, not the full list: a job that
@@ -440,12 +490,22 @@ async function resolveBoardCompany(tx: Tx, raw: RawJob): Promise<CompanyRef | nu
 }
 
 /** Emails published in a posting go to the private contacts table, never onto a page. */
-async function storePostingContacts(tx: Tx, companyId: number, emails: string[]): Promise<void> {
-  for (const email of emails.slice(0, 5)) {
-    await tx.execute(sql`
-      insert into contacts (company_id, email, source, verified)
-      values (${companyId}, ${email.toLowerCase()}, 'posting', true)
-      on conflict (company_id, email) do nothing`);
+async function storePostingContacts(
+  tx: Tx,
+  rows: { companyId: number; email: string }[],
+): Promise<void> {
+  for (let i = 0; i < rows.length; i += 500) {
+    await tx
+      .insert(contacts)
+      .values(
+        rows.slice(i, i + 500).map((row) => ({
+          companyId: row.companyId,
+          email: row.email,
+          source: 'posting' as const,
+          verified: true,
+        })),
+      )
+      .onConflictDoNothing();
   }
 }
 
@@ -455,21 +515,34 @@ async function storePostingContacts(tx: Tx, companyId: number, emails: string[])
  * (company ATS, then custom careers page, then job board), oldest first on a tie.
  */
 export async function recomputeCanonical(db: DbLike, keys: string[]): Promise<void> {
-  for (const key of keys) {
-    const rows = await db.execute<{ id: number; kind: 'ats' | 'custom' | 'board' }>(sql`
-      select j.id::int as "id", s.kind as "kind"
-      from jobs j join sources s on s.id = j.source_id
-      where j.dedupe_key = ${key} and j.closed_at is null
-      order by j.id`);
-    if (rows.length === 0) continue;
-    const ranked = [...rows].sort((a, b) => sourceRank(a.kind) - sourceRank(b.kind) || a.id - b.id);
-    const canonical = ranked[0];
-    if (!canonical) continue;
-    await db.update(jobs).set({ canonicalJobId: null }).where(eq(jobs.id, canonical.id));
-    const others = ranked.slice(1).map((r) => r.id);
-    if (others.length > 0) {
-      await db.update(jobs).set({ canonicalJobId: canonical.id }).where(inArray(jobs.id, others));
-    }
+  // One statement per batch of keys: rank the open rows of each key and point every row but
+  // the best at it. Rows that already hold the right value are left untouched.
+  for (let i = 0; i < keys.length; i += 500) {
+    const chunk = keys.slice(i, i + 500);
+    await db.execute(sql`
+      with ranked as (
+        select j.id,
+               first_value(j.id) over (
+                 partition by j.dedupe_key
+                 order by case s.kind
+                            when 'ats' then ${sourceRank('ats')}
+                            when 'custom' then ${sourceRank('custom')}
+                            else ${sourceRank('board')}
+                          end, j.id
+               ) as best
+        from jobs j join sources s on s.id = j.source_id
+        where j.closed_at is null
+          and j.dedupe_key in (${sql.join(
+            chunk.map((key) => sql`${key}`),
+            sql`, `,
+          )})
+      )
+      update jobs
+      set canonical_job_id = case when ranked.id = ranked.best then null else ranked.best end
+      from ranked
+      where jobs.id = ranked.id
+        and jobs.canonical_job_id is distinct from
+            (case when ranked.id = ranked.best then null else ranked.best end)`);
   }
 }
 
