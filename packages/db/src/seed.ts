@@ -21,6 +21,17 @@ const SEED_FILE = path.resolve(
   '../seed/companies.json',
 );
 
+interface SeedBoard {
+  provider: string;
+  url: string;
+  attribution: string;
+}
+
+const BOARDS_FILE = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../seed/boards.json',
+);
+
 export interface SeedResult {
   companies: number;
   sources: number;
@@ -44,6 +55,21 @@ export async function seed(db: Db, file: string = SEED_FILE): Promise<SeedResult
         kind: row.source.kind,
         provider: row.source.provider,
         slug: row.source.slug,
+      })
+      .onConflictDoNothing()
+      .returning({ id: sources.id });
+    sourceCount += inserted.length;
+  }
+  // Job boards have no company and no slug: one row each, credited on every listing.
+  const boards = JSON.parse(await readFile(BOARDS_FILE, 'utf8')) as SeedBoard[];
+  for (const board of boards) {
+    const inserted = await db
+      .insert(sources)
+      .values({
+        kind: 'board',
+        provider: board.provider,
+        url: board.url,
+        attribution: board.attribution,
       })
       .onConflictDoNothing()
       .returning({ id: sources.id });

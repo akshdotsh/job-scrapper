@@ -37,31 +37,41 @@ pnpm dev                      # http://localhost:3000, log in with APP_PASSWORD
 
 ## Commands
 
-| Command                                              | Does                                                                        |
-| ---------------------------------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev` / `build` / `test` / `lint` / `typecheck` | The usual                                                                   |
-| `pnpm db:up` / `db:migrate` / `db:seed`              | Local database                                                              |
-| `pnpm worker sync`                                   | Fetch every source that is due, write the differences, send alerts          |
-| `pnpm worker fetch <provider> <slug-or-url>`         | Print one source's normalised jobs as JSON; writes nothing                  |
-| `pnpm worker discover`                               | Import the YC company list, then detect an ATS for companies with no source |
-| `pnpm worker geo:import`                             | Load all 34,000 GeoNames cities (the seed has 640)                          |
-| `pnpm worker alerts`                                 | Email new jobs that match your saved searches                               |
-| `pnpm worker score`                                  | Score new jobs against your profile; queue matches of 70 or more            |
-| `pnpm worker draft`                                  | Find a contact and draft an email for each queued application               |
-| `pnpm worker send`                                   | Send approved drafts within the cap, spacing and working-hours rules        |
-| `pnpm worker replies`                                | Read replies and bounces; send the single follow-up                         |
-| `pnpm worker apply`                                  | Fill application forms for review; submit the ones you approved             |
-| `pnpm mail-mcp`                                      | Run the `mail` MCP server (see `apps/mail-mcp/README.md`)                   |
+| Command                                              | Does                                                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `pnpm dev` / `build` / `test` / `lint` / `typecheck` | The usual                                                                                      |
+| `pnpm db:up` / `db:migrate` / `db:seed`              | Local database                                                                                 |
+| `pnpm worker sync`                                   | Fetch every source that is due, write the differences, send alerts                             |
+| `pnpm worker fetch <provider> <slug-or-url>`         | Print one source's normalised jobs as JSON; writes nothing                                     |
+| `pnpm worker discover`                               | Import the YC company list, then detect an ATS for companies with no source                    |
+| `pnpm worker import-companies <file>`                | Queue a seed list (name + website) for detection, e.g. `packages/db/seed/india-companies.json` |
+| `pnpm worker geo:import`                             | Load all 34,000 GeoNames cities (the seed has 640)                                             |
+| `pnpm worker alerts`                                 | Email new jobs that match your saved searches                                                  |
+| `pnpm worker score`                                  | Score new jobs against your profile; queue matches of 70 or more                               |
+| `pnpm worker draft`                                  | Find a contact and draft an email for each queued application                                  |
+| `pnpm worker send`                                   | Send approved drafts within the cap, spacing and working-hours rules                           |
+| `pnpm worker replies`                                | Read replies and bounces; send the single follow-up                                            |
+| `pnpm worker apply`                                  | Fill application forms for review; submit the ones you approved                                |
+| `pnpm mail-mcp`                                      | Run the `mail` MCP server (see `apps/mail-mcp/README.md`)                                      |
 
 Tests need the local Postgres running (`pnpm db:up`): each test file creates its own
 database and drops it afterwards. Tests never touch the network; adapters are tested against
 saved real responses in `fixtures/`.
 
+## Running without your own machine
+
+Two scheduled GitHub Actions do the fetching: `sync.yml` every 6 hours and `discover.yml`
+daily (200 more companies checked for a careers system each day). Both need one repository
+secret, `DATABASE_URL`, set to the hosted database's connection string. Without it the
+workflows cannot reach the database and nothing is fetched unless you run the commands
+yourself.
+
 ## Sources
 
 Company ATS platforms: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee,
 Personio, Workday, BambooHR, Teamtailor, Breezy HR, Rippling, Pinpoint. Job boards, credited
-on every listing: Remote OK, Jobicy, Arbeitnow, We Work Remotely. Custom careers pages go
+on every listing: Remote OK, Jobicy, Arbeitnow, We Work Remotely, and the monthly Hacker News "Who is hiring"
+thread. Custom careers pages go
 through a ladder: embedded ATS, JSON-LD, sitemap, the page's own API, then LLM extraction.
 
 LinkedIn, Indeed, Glassdoor and Naukri are never scraped, for jobs or for people: their terms

@@ -1,0 +1,27 @@
+[
+  {
+    "provider": "remoteok",
+    "url": "https://remoteok.com/api",
+    "attribution": "Remote OK"
+  },
+  {
+    "provider": "jobicy",
+    "url": "https://jobicy.com/api/jobs",
+    "attribution": "Jobicy"
+  },
+  {
+    "provider": "arbeitnow",
+    "url": "https://www.arbeitnow.com/api/job-board-api",
+    "attribution": "Arbeitnow"
+  },
+  {
+    "provider": "weworkremotely",
+    "url": "https://weworkremotely.com/remote-jobs.rss",
+    "attribution": "We Work Remotely"
+  },
+  {
+    "provider": "hackernews",
+    "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=10",
+    "attribution": "Hacker News: Who is hiring"
+  }
+]

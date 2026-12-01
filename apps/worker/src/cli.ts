@@ -1,4 +1,5 @@
 // `pnpm worker <command>`: every scheduled and manual job of the system.
+import { readFile } from 'node:fs/promises';
 import { Command } from 'commander';
 import {
   createGmailProvider,
@@ -12,7 +13,7 @@ import { openApplicationPage, runApply } from '@branchroles/agent/apply';
 import { asPageFetcher } from '@branchroles/crawler';
 import { checkOpenJobsDrop, createResendMailer, runAlerts, sendDropAlarm } from './alerts';
 import { createWorkerContext, type WorkerContext } from './context';
-import { discoverSources, importYcCompanies } from './discover';
+import { discoverSources, importCompanyList, importYcCompanies } from './discover';
 import { importGeoNames } from './geo-import';
 import { runSync } from './sync/pipeline';
 
@@ -151,6 +152,20 @@ program
       console.log(
         `Discovery: ${summary.checked} companies checked, ${summary.found} sources found` +
           `${providers ? ` (${providers})` : ''}, ${summary.notFound} not found.`,
+      );
+    });
+  });
+
+program
+  .command('import-companies <file>')
+  .description('Queue a seed list of companies (JSON: name + website) for ATS detection')
+  .action(async (file: string) => {
+    await withContext(async (ctx) => {
+      const data: unknown = JSON.parse(await readFile(file, 'utf8'));
+      const result = await importCompanyList(ctx.db, data);
+      console.log(
+        `Company list: ${result.listed} listed, ${result.added} new, ${result.queued} queued ` +
+          `again, ${result.skipped} skipped. Run "pnpm worker discover --no-import" next.`,
       );
     });
   });

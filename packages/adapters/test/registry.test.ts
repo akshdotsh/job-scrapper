@@ -16,6 +16,7 @@ const BOARDS: Record<string, string> = {
   jobicy: 'Jobicy',
   arbeitnow: 'Arbeitnow',
   weworkremotely: 'We Work Remotely',
+  hackernews: 'Hacker News: Who is hiring',
 };
 
 describe('registry with the Phase 7 sources', () => {
@@ -29,7 +30,7 @@ describe('registry with the Phase 7 sources', () => {
     ]),
   );
 
-  it('registers all fourteen, once each, after the core three', () => {
+  it('registers every Phase 7 source, once each, after the core three', () => {
     expect(createSecondWaveAdapters(fakeHttp([])).map((a) => a.provider)).toEqual([
       ...FIRST_WAVE,
       ...SECOND_WAVE,

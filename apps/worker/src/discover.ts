@@ -183,3 +183,74 @@ export async function discoverSources(
   );
   return summary;
 }
+
+const listedCompany = z.object({ name: z.string().min(1), website: z.string().min(1) });
+const companyList = z.array(listedCompany);
+
+export interface CompanyListResult {
+  listed: number;
+  added: number;
+  queued: number;
+  skipped: number;
+}
+
+/**
+ * Imports a hand-kept seed list (name + website), such as seed/india-companies.json, and puts
+ * every company on it at the front of the discovery queue. Companies that already have a live
+ * source are left alone.
+ */
+export async function importCompanyList(
+  db: Db,
+  data: unknown,
+  now: Date = new Date(),
+): Promise<CompanyListResult> {
+  const list = parseFeed('company list', companyList, data);
+  const result: CompanyListResult = { listed: list.length, added: 0, queued: 0, skipped: 0 };
+
+  for (const item of list) {
+    const domain = companyDomainFromUrl(item.website);
+    if (!domain) {
+      result.skipped += 1;
+      continue;
+    }
+    const [existing] = await db
+      .select({ id: companies.id })
+      .from(companies)
+      .where(eq(companies.domain, domain));
+    if (existing) {
+      const live = await db.execute<{ n: number }>(
+        sql`select count(*)::int as n from sources where company_id = ${existing.id} and status <> 'dead'`,
+      );
+      if ((live[0]?.n ?? 0) > 0) {
+        result.skipped += 1;
+        continue;
+      }
+      await db
+        .update(companies)
+        .set({ hiringHint: true, redetectAt: now, website: item.website })
+        .where(eq(companies.id, existing.id));
+      result.queued += 1;
+      continue;
+    }
+    const base = slugify(item.name) || 'company';
+    let inserted = false;
+    for (let attempt = 0; attempt < 20 && !inserted; attempt += 1) {
+      const rows = await db
+        .insert(companies)
+        .values({
+          name: item.name.trim(),
+          slug: attempt === 0 ? base : `${base}-${attempt + 1}`,
+          domain,
+          website: item.website,
+          hiringHint: true,
+          redetectAt: now,
+        })
+        .onConflictDoNothing()
+        .returning({ id: companies.id });
+      inserted = rows.length > 0;
+    }
+    if (inserted) result.added += 1;
+    else result.skipped += 1;
+  }
+  return result;
+}

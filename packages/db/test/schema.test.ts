@@ -75,9 +75,10 @@ describe('migrations', () => {
 });
 
 describe('seed', () => {
-  it('inserts 3 companies with one source each, and is repeatable', async () => {
+  it('inserts 3 companies with one source each plus the job boards, and is repeatable', async () => {
     const first = await seed(t.db);
-    expect(first).toMatchObject({ companies: 3, sources: 3 });
+    // Three company ATS sources plus the five job boards.
+    expect(first).toMatchObject({ companies: 3, sources: 8 });
     expect(first.cities).toBeGreaterThan(500);
 
     const second = await seed(t.db);
@@ -87,7 +88,16 @@ describe('seed', () => {
       .select({ provider: schema.sources.provider })
       .from(schema.sources)
       .orderBy(schema.sources.provider);
-    expect(providers.map((p) => p.provider)).toEqual(['ashby', 'greenhouse', 'lever']);
+    expect(providers.map((p) => p.provider)).toEqual([
+      'arbeitnow',
+      'ashby',
+      'greenhouse',
+      'hackernews',
+      'jobicy',
+      'lever',
+      'remoteok',
+      'weworkremotely',
+    ]);
   });
 
   it('refuses a duplicate source even when url is null', async () => {

@@ -8,7 +8,13 @@ import { fakeHttp } from '@branchroles/adapters/testing';
 import type { PoliteFetcher, PoliteResponse } from '@branchroles/crawler';
 import { companies, sources } from '@branchroles/db';
 import { createTestDb, type TestDb } from '@branchroles/db/testing';
-import { discoverSources, importYcCompanies, ycBatchCode, YC_COMPANIES_URL } from '../src/discover';
+import {
+  discoverSources,
+  importCompanyList,
+  importYcCompanies,
+  ycBatchCode,
+  YC_COMPANIES_URL,
+} from '../src/discover';
 
 const FIXTURE = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -141,5 +147,68 @@ describe('discoverSources', () => {
     // Resumable: a second run has nothing left to check.
     const again = await discoverSources({ db: t.db, fetcher, registry });
     expect(again.checked).toBe(0);
+  });
+});
+
+describe('importCompanyList', () => {
+  it('adds new companies at the front of the discovery queue and skips ones with a live source', async () => {
+    const [covered] = await t.db
+      .insert(companies)
+      .values({ name: 'Covered Co', slug: 'covered-co', domain: 'covered.example' })
+      .returning();
+    if (!covered) throw new Error('setup failed');
+    await t.db
+      .insert(sources)
+      .values({ companyId: covered.id, kind: 'ats', provider: 'lever', slug: 'covered' });
+    await t.db.insert(companies).values({
+      name: 'Known, no source',
+      slug: 'known-no-source',
+      domain: 'known.example',
+      detectCheckedAt: new Date('2026-01-01T00:00:00Z'),
+    });
+
+    const now = new Date('2026-12-01T00:00:00Z');
+    const result = await importCompanyList(
+      t.db,
+      [
+        { name: 'Razorpay Test', website: 'https://www.razorpay-test.example/careers' },
+        { name: 'Covered Co', website: 'https://covered.example' },
+        { name: 'Known, no source', website: 'https://known.example' },
+        { name: 'No Site', website: 'not a url' },
+      ],
+      now,
+    );
+    expect(result).toEqual({ listed: 4, added: 1, queued: 1, skipped: 2 });
+
+    const [added] = await t.db
+      .select()
+      .from(companies)
+      .where(eq(companies.domain, 'razorpay-test.example'));
+    expect(added).toMatchObject({ name: 'Razorpay Test', slug: 'razorpay-test', hiringHint: true });
+    expect(added?.redetectAt?.getTime()).toBe(now.getTime());
+
+    const [requeued] = await t.db
+      .select()
+      .from(companies)
+      .where(eq(companies.domain, 'known.example'));
+    expect(requeued?.redetectAt?.getTime()).toBe(now.getTime());
+    const [untouched] = await t.db.select().from(companies).where(eq(companies.id, covered.id));
+    expect(untouched?.redetectAt).toBeNull();
+  });
+
+  it('rejects a file that is not a list of name and website', async () => {
+    await expect(importCompanyList(t.db, { companies: [] })).rejects.toThrow(/Unrecognised/);
+  });
+
+  it('accepts the bundled India seed list', async () => {
+    const file = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      '../../../packages/db/seed/india-companies.json',
+    );
+    const data: unknown = JSON.parse(await readFile(file, 'utf8'));
+    const result = await importCompanyList(t.db, data);
+    expect(result.listed).toBeGreaterThan(200);
+    expect(result.added + result.queued + result.skipped).toBe(result.listed);
+    expect(result.added).toBeGreaterThan(200);
   });
 });

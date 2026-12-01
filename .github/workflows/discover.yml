@@ -1,0 +1,43 @@
+# Grows the company list without anyone's laptop: every day it checks 200 more companies for a
+# careers system (ATS) and adds the sources it finds. On Sundays it also refreshes the YC
+# company list first. Needs the same DATABASE_URL secret as sync.yml.
+name: discover
+
+on:
+  schedule:
+    - cron: '40 2 * * 1-6' # Monday to Saturday: detection only
+    - cron: '40 2 * * 0' # Sunday: refresh the YC list, then detection
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Companies to check
+        default: '200'
+
+concurrency:
+  group: discover
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SITE_URL: ${{ secrets.SITE_URL }}
+      CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
+      - name: Detect sources (with the weekly YC refresh on Sundays)
+        run: |
+          if [ "${{ github.event.schedule }}" = "40 2 * * 0" ]; then
+            pnpm worker discover --limit "${{ inputs.limit || '200' }}"
+          else
+            pnpm worker discover --no-import --limit "${{ inputs.limit || '200' }}"
+          fi

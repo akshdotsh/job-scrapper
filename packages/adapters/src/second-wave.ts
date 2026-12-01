@@ -4,6 +4,7 @@ import { createArbeitnowAdapter } from './arbeitnow';
 import { atsToSource } from './ats-source';
 import { createBambooHrAdapter } from './bamboohr';
 import { createBreezyAdapter } from './breezy';
+import { createHackerNewsAdapter } from './hackernews';
 import type { DetailOptions } from './details';
 import type { HttpClient } from './http';
 import { createJobicyAdapter, type BoardOptions } from './jobicy';
@@ -43,5 +44,6 @@ export function createSecondWaveAdapters(
     createJobicyAdapter(http, options),
     createArbeitnowAdapter(http, options),
     createWeWorkRemotelyAdapter(http),
+    createHackerNewsAdapter(http),
   ];
 }

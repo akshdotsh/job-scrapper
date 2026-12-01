@@ -59,6 +59,8 @@ const BOARD_HOSTS = new Set([
   'jobicy.com',
   'arbeitnow.com',
   'weworkremotely.com',
+  'ycombinator.com',
+  'news.ycombinator.com',
 ]);
 
 interface ExistingJob {

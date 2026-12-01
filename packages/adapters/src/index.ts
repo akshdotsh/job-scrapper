@@ -38,6 +38,12 @@ export { createRemoteOkAdapter, REMOTEOK_URL } from './remoteok';
 export { createJobicyAdapter, JOBICY_URL, type BoardOptions } from './jobicy';
 export { createArbeitnowAdapter, ARBEITNOW_URL } from './arbeitnow';
 export { createWeWorkRemotelyAdapter, WEWORKREMOTELY_URL } from './weworkremotely';
+export {
+  createHackerNewsAdapter,
+  HACKERNEWS_SEARCH_URL,
+  hackerNewsItemUrl,
+  parseHiringComment,
+} from './hackernews';
 export { createSecondWaveAdapters, type SecondWaveOptions } from './second-wave';
 export {
   DEFAULT_MAX_DETAILS,

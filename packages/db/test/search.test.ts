@@ -80,7 +80,7 @@ beforeAll(async () => {
     .returning();
   const [b] = await t.db
     .insert(sources)
-    .values({ kind: 'board', provider: 'remoteok', url: 'https://remoteok.com/api' })
+    .values({ kind: 'board', provider: 'remoteok', url: 'https://remoteok.com/api?search-test' })
     .returning();
   if (!a || !y || !s || !b) throw new Error('setup failed');
   acme = a.id;
