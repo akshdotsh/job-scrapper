@@ -134,7 +134,11 @@ export async function getScreenshotPath(db: Db, applicationId: number): Promise<
 
 // --- writes ---------------------------------------------------------------------------------
 
-/** Saves an edited draft. An edited draft is no longer the one that was approved. */
+/**
+ * Saves an edited draft. An edited draft is no longer the one that was approved, and the stored
+ * Gmail draft is dropped: the sender rebuilds it from the saved text only when gmail_draft_id
+ * is null, so keeping it would send the old wording.
+ */
 export async function saveDraft(
   db: Db,
   id: number,
@@ -144,6 +148,7 @@ export async function saveDraft(
   const rows = await db.execute(sql`
     update applications
     set email_subject = ${subject}, email_body = ${body}, email_approved = false,
+      gmail_draft_id = null,
       status = case when status = 'approved' then 'queued' else status end,
       updated_at = now()
     where id = ${id} and status in ('queued', 'needs_input', 'approved')
@@ -214,10 +219,10 @@ export async function setManualContact(
       returning id::int as "id"`);
     const contactId = saved[0]?.id;
     if (!contactId) return 'not_found';
-    // A new recipient has not been approved yet.
+    // A new recipient has not been approved yet, and the old Gmail draft is addressed to the old one.
     await tx.execute(sql`
       update applications
-      set contact_id = ${contactId}, email_approved = false,
+      set contact_id = ${contactId}, email_approved = false, gmail_draft_id = null,
         status = case when status = 'approved' then 'queued' else status end,
         updated_at = now()
       where id = ${id}`);
@@ -225,51 +230,17 @@ export async function setManualContact(
   });
 }
 
-/** form_answers has no fixed shape yet: keep whatever is there and add the new answer. */
-export function addFormAnswer(existing: unknown, question: string, answer: string): unknown {
-  if (Array.isArray(existing)) return [...existing, { question, answer }];
-  if (existing && typeof existing === 'object') {
-    return { ...(existing as Record<string, unknown>), [question]: answer };
-  }
-  return [{ question, answer }];
+export interface WaitingQuestion extends Record<string, unknown> {
+  status: string;
+  /** Exactly as the agent stored it, including any "[options: ...]" and "(+N more ...)" notes. */
+  question: string | null;
 }
 
-export type AnswerResult = 'ok' | 'not_found' | 'ok_no_profile';
-
-/**
- * Answers the question an application is waiting on: the answer joins the profile's extra
- * facts (so the agent can reuse it), goes into form_answers, and the application is queued again.
- */
-export async function answerQuestion(db: Db, id: number, answer: string): Promise<AnswerResult> {
-  return db.transaction(async (tx) => {
-    const apps = await tx.execute<{ question: string | null; formAnswers: unknown }>(sql`
-      select needs_input_question as "question", form_answers as "formAnswers"
-      from applications where id = ${id} and status = 'needs_input' for update`);
-    const app = apps[0];
-    if (!app) return 'not_found';
-    const question = app.question?.trim() || 'Question from the application form';
-    const formAnswers = addFormAnswer(app.formAnswers, question, answer);
-    await tx.execute(sql`
-      update applications
-      set form_answers = ${JSON.stringify(formAnswers)}::jsonb,
-        needs_input_question = null, status = 'queued', updated_at = now()
-      where id = ${id}`);
-    const fact = JSON.stringify([{ question, answer }]);
-    const updated = await tx.execute(sql`
-      update profile
-      set data = jsonb_set(
-            case when jsonb_typeof(data -> 'profile') = 'object' then data
-                 else jsonb_set(data, '{profile}', '{}'::jsonb) end,
-            '{profile,extraFacts}',
-            coalesce(
-              case when jsonb_typeof(data -> 'profile' -> 'extraFacts') = 'array'
-                   then data -> 'profile' -> 'extraFacts' end,
-              '[]'::jsonb) || ${fact}::jsonb),
-        updated_at = now()
-      where id = 1
-      returning id`);
-    return updated.length > 0 ? 'ok' : 'ok_no_profile';
-  });
+export async function getWaitingQuestion(db: Db, id: number): Promise<WaitingQuestion | null> {
+  const rows = await db.execute<WaitingQuestion>(sql`
+    select status as "status", needs_input_question as "question"
+    from applications where id = ${id}`);
+  return rows[0] ?? null;
 }
 
 // --- pipeline -------------------------------------------------------------------------------

@@ -70,12 +70,19 @@ export function failedTargetRule(
   targets: TargetRules,
   candidate: Pick<Candidate, 'yearsOfExperience'>,
 ): FailedRule | null {
-  if (targets.roles.length > 0 && !targets.roles.some((role) => titleMatchesRole(job.title, role))) {
+  if (
+    targets.roles.length > 0 &&
+    !targets.roles.some((role) => titleMatchesRole(job.title, role))
+  ) {
     return 'role';
   }
 
   const names = [plainName(company.name), plainName(company.slug)];
-  if (targets.avoidCompanies.some((avoid) => plainName(avoid) !== '' && names.includes(plainName(avoid)))) {
+  if (
+    targets.avoidCompanies.some(
+      (avoid) => plainName(avoid) !== '' && names.includes(plainName(avoid)),
+    )
+  ) {
     return 'avoid_company';
   }
 
@@ -346,7 +353,9 @@ export async function runScoring(
         if (result.score < minScore) await llmCacheSet(db, 'score', key, result);
       } catch (error) {
         // One bad job (a refusal, an API error) must not stop the run.
-        log(`score: job ${candidateJob.id} skipped: ${error instanceof Error ? error.message : String(error)}`);
+        log(
+          `score: job ${candidateJob.id} skipped: ${error instanceof Error ? error.message : String(error)}`,
+        );
         continue;
       }
     }

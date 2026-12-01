@@ -80,7 +80,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Appends an answer the owner gave to profile.data.profile.extraFacts, replacing an earlier
  * answer to the same question. The rest of the stored JSON is written back untouched.
  */
-export async function appendExtraFact(db: Queryable, question: string, answer: string): Promise<void> {
+export async function appendExtraFact(
+  db: Queryable,
+  question: string,
+  answer: string,
+): Promise<void> {
   const [row] = await db.select().from(profile).where(eq(profile.id, 1));
   if (!row) throw new ProfileMissingError();
   const parsed = profileDataSchema.parse(row.data);

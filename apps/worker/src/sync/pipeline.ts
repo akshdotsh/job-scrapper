@@ -12,7 +12,7 @@
 import { and, eq, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
 import pLimit from 'p-limit';
 import { httpStatusOf, type RawJob, type SourceAdapter } from '@branchroles/adapters';
-import { CustomGiveUpError, SourceNotModified } from '@branchroles/crawler';
+import { CrawlStopError, CustomGiveUpError, SourceNotModified } from '@branchroles/crawler';
 import { companies, fetchRuns, jobs, sources, type Source } from '@branchroles/db';
 import {
   companyDomainFromUrl,
@@ -26,6 +26,7 @@ import { writeJobLocations } from './geocode';
 import {
   EMPTY_GUARD_MIN_OPEN,
   EMPTY_RUNS_TO_CLOSE,
+  FAILING_AFTER,
   isDeadAfter404,
   nextFetchAfterFailure,
   nextFetchAfterSuccess,
@@ -34,6 +35,9 @@ import {
 import type { DbLike, SourceOutcome, SyncDeps, SyncSummary, Tx } from './types';
 
 export const SYNC_CONCURRENCY = 10;
+
+/** How long a job-board job stays open after it was last seen in the board's feed. */
+export const BOARD_STALE_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** Job boards' own domains: never a company's domain, whatever the feed says. */
 const BOARD_HOSTS = new Set([
@@ -50,6 +54,7 @@ interface ExistingJob {
   contentHash: string;
   dedupeKey: string;
   closedAt: Date | null;
+  lastSeenAt: Date;
 }
 
 interface CompanyRef {
@@ -61,7 +66,7 @@ interface CompanyRef {
 /** Selects sources that are due and syncs them, ten at a time. */
 export async function runSync(
   deps: SyncDeps,
-  options: { limit?: number; sourceId?: number; concurrency?: number } = {},
+  options: { limit?: number; sourceId?: number; concurrency?: number; all?: boolean } = {},
 ): Promise<SyncSummary> {
   const now = deps.now?.() ?? new Date();
   const due = await deps.db
@@ -70,7 +75,9 @@ export async function runSync(
     .where(
       options.sourceId !== undefined
         ? eq(sources.id, options.sourceId)
-        : and(lte(sources.nextFetchAt, now), ne(sources.status, 'dead')),
+        : options.all
+          ? ne(sources.status, 'dead')
+          : and(lte(sources.nextFetchAt, now), ne(sources.status, 'dead')),
     )
     .orderBy(sources.nextFetchAt)
     .limit(options.limit ?? 5000);
@@ -151,7 +158,9 @@ export async function syncSource(deps: SyncDeps, source: Source): Promise<Source
         await recordRun(db, outcome, startedAt, deps.now?.() ?? new Date());
         return outcome;
       }
-      if (err instanceof CustomGiveUpError) {
+      // The ladder found nothing. Give up for good only on a page that never worked: one
+      // that worked before may just have no openings today, so it backs off like any failure.
+      if (err instanceof CustomGiveUpError && source.lastSuccessAt === null) {
         await db
           .update(sources)
           .set({ status: 'dead', deadReason: err.message.slice(0, 500) })
@@ -188,7 +197,7 @@ export async function syncSource(deps: SyncDeps, source: Source): Promise<Source
 
     const normalized = await normalizeAll(deps, raw);
     const counts = await db.transaction((tx) =>
-      applyFeed(tx, source, adapter, normalized, startedAt),
+      applyFeed(tx, source, adapter, normalized, startedAt, deps.force === true),
     );
     outcome.found = raw.length;
     outcome.added = counts.added;
@@ -202,7 +211,9 @@ export async function syncSource(deps: SyncDeps, source: Source): Promise<Source
     outcome.httpStatus = httpStatusOf(err);
     outcome.error = err instanceof Error ? err.message.slice(0, 1000) : String(err).slice(0, 1000);
     // Rule 1: a failed or unrecognised fetch never closes jobs. Only bookkeeping happens here.
-    await markFailure(db, source, startedAt).catch(() => undefined);
+    // A site that answered 403 or 429 told us to stop: try again the next day, not in 6 hours.
+    const stopped = err instanceof CrawlStopError;
+    await markFailure(db, source, startedAt, stopped).catch(() => undefined);
     deps.log?.(`source ${source.id} (${source.provider}): ${outcome.error}`);
   }
 
@@ -232,6 +243,7 @@ async function applyFeed(
   adapter: SourceAdapter,
   feed: { raw: RawJob; job: NormalizedJob }[],
   now: Date,
+  force = false,
 ): Promise<{ added: number; changed: number; closed: number }> {
   const existingRows = await tx
     .select({
@@ -240,6 +252,7 @@ async function applyFeed(
       contentHash: jobs.contentHash,
       dedupeKey: jobs.dedupeKey,
       closedAt: jobs.closedAt,
+      lastSeenAt: jobs.lastSeenAt,
     })
     .from(jobs)
     .where(eq(jobs.sourceId, source.id));
@@ -280,7 +293,8 @@ async function applyFeed(
       salaryCurrency: job.salaryCurrency,
       salaryPeriod: job.salaryPeriod,
       salaryText: job.salaryText,
-      techTags: job.techTags,
+      // A company's own name is not a skill: Figma's postings all mention Figma.
+      techTags: job.techTags.filter((tag) => tag.toLowerCase() !== company.name.toLowerCase()),
       visaSponsorship: job.visaSponsorship,
       countryLimit: job.countryLimit,
       limitEvidence: job.limitEvidence,
@@ -315,7 +329,7 @@ async function applyFeed(
     } else {
       jobId = previous.id;
       const reopened = previous.closedAt !== null; // rule 5: reopen, do not duplicate
-      if (previous.contentHash !== job.contentHash || previous.dedupeKey !== key) {
+      if (force || previous.contentHash !== job.contentHash || previous.dedupeKey !== key) {
         await tx
           .update(jobs)
           .set({ ...fields, closedAt: null })
@@ -338,7 +352,15 @@ async function applyFeed(
   }
 
   // Step 6: any open job from this source that was not in the feed is closed.
-  const toClose = existingRows.filter((r) => r.closedAt === null && !inFeed.has(r.sourceJobId));
+  // A job board's feed is a window onto its newest jobs, not the full list: a job that
+  // scrolled out of it is not filled. Board jobs close once unseen for BOARD_STALE_MS instead.
+  const staleBefore = now.getTime() - BOARD_STALE_MS;
+  const toClose = existingRows.filter(
+    (r) =>
+      r.closedAt === null &&
+      !inFeed.has(r.sourceJobId) &&
+      (adapter.kind !== 'board' || r.lastSeenAt.getTime() <= staleBefore),
+  );
   if (toClose.length > 0) {
     await tx
       .update(jobs)
@@ -480,7 +502,7 @@ async function markSuccess(
     .where(eq(sources.id, source.id));
 }
 
-async function markFailure(db: DbLike, source: Source, now: Date): Promise<void> {
+async function markFailure(db: DbLike, source: Source, now: Date, waitADay = false): Promise<void> {
   const failures = source.consecutiveFailures + 1;
   const [current] = await db
     .select({ status: sources.status })
@@ -492,7 +514,7 @@ async function markFailure(db: DbLike, source: Source, now: Date): Promise<void>
     .set({
       consecutiveFailures: failures,
       status: statusAfterFailure(failures),
-      nextFetchAt: nextFetchAfterFailure(now, failures),
+      nextFetchAt: nextFetchAfterFailure(now, waitADay ? FAILING_AFTER : failures),
     })
     .where(eq(sources.id, source.id));
 }

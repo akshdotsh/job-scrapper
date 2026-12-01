@@ -41,10 +41,7 @@ const position = z.object({
 
 const feed = z.object({
   // An empty element parses to an empty string.
-  'workzag-jobs': z.union([
-    z.literal(''),
-    z.object({ position: oneOrMany(position).optional() }),
-  ]),
+  'workzag-jobs': z.union([z.literal(''), z.object({ position: oneOrMany(position).optional() })]),
 });
 
 const DETECT = [/\/\/([A-Za-z0-9-]+)\.jobs\.personio\.(?:de|com)/i];
@@ -73,7 +70,9 @@ export function createPersonioAdapter(http: HttpClient): AtsAdapter {
 
       return positions.map((p): RawJob => {
         const extra = typeof p.additionalOffices === 'object' ? p.additionalOffices?.office : [];
-        const location = joinLocations([p.office, ...(extra ?? [])].map((o) => o && decodeEntities(o)));
+        const location = joinLocations(
+          [p.office, ...(extra ?? [])].map((o) => o && decodeEntities(o)),
+        );
         // The parser leaves numeric entities such as &#039; alone.
         const title = decodeEntities(p.name).trim();
         const salary = p.salaryInformation;

@@ -122,7 +122,8 @@ function labelFrom(el: El): Label {
   const raw = textOf(el);
   return {
     text: clean(raw.replace(REQUIRED_MARK, '')),
-    required: REQUIRED_MARK.test(raw) || el.is(REQUIRED_CLASS) || el.find(REQUIRED_CLASS).length > 0,
+    required:
+      REQUIRED_MARK.test(raw) || el.is(REQUIRED_CLASS) || el.find(REQUIRED_CLASS).length > 0,
   };
 }
 
@@ -258,7 +259,9 @@ export function extractFields(html: string): FormField[] {
       }));
       const groupName = el.attr('name');
       fields.push({
-        selector: groupName ? `input${attr('type', type)}${attr('name', groupName)}` : cssPath($, el),
+        selector: groupName
+          ? `input${attr('type', type)}${attr('name', groupName)}`
+          : cssPath($, el),
         name,
         label: label?.text ?? '',
         type: type === 'radio' ? 'radio' : 'checkbox-group',

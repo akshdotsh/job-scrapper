@@ -242,7 +242,10 @@ async function markVerified(db: Db, contact: Contact): Promise<Contact> {
 
 async function storeContact(
   db: Db,
-  values: Pick<Contact, 'companyId' | 'email' | 'source'> & { name?: string | null; role?: string | null },
+  values: Pick<Contact, 'companyId' | 'email' | 'source'> & {
+    name?: string | null;
+    role?: string | null;
+  },
 ): Promise<Contact | null> {
   const [row] = await db
     .insert(contacts)
@@ -266,7 +269,11 @@ async function usableStoredContacts(db: Db, companyId: number): Promise<Contact[
   return rows.filter((r) => !blocked.has(lower(r.email)));
 }
 
-function pickStored(stored: Contact[], job: ContactJob, manager: NamedPerson | null): Contact | null {
+function pickStored(
+  stored: Contact[],
+  job: ContactJob,
+  manager: NamedPerson | null,
+): Contact | null {
   // A contact the owner pasted always wins.
   const manual = stored.find((c) => c.source === 'manual');
   if (manual) return manual;
@@ -286,7 +293,9 @@ function pickStored(stored: Contact[], job: ContactJob, manager: NamedPerson | n
     const i = locals.indexOf(lower(c.email).split('@')[0] ?? '');
     return i === -1 ? locals.length : i;
   };
-  const fromPage = stored.filter((c) => c.source === 'company_page').sort((a, b) => rank(a) - rank(b))[0];
+  const fromPage = stored
+    .filter((c) => c.source === 'company_page')
+    .sort((a, b) => rank(a) - rank(b))[0];
   if (fromPage) return fromPage;
 
   // A verified pattern contact is reused only for the same named person.
@@ -315,7 +324,11 @@ export async function findStoredContact(db: Db, job: ContactJob): Promise<Contac
  * Works down the ladder and returns the first contact found, or null (the application then
  * goes through the form only). Every contact returned is verified.
  */
-export async function findContact(db: Db, deps: ContactDeps, job: ContactJob): Promise<Contact | null> {
+export async function findContact(
+  db: Db,
+  deps: ContactDeps,
+  job: ContactJob,
+): Promise<Contact | null> {
   const stored = await findStoredContact(db, job);
   if (stored) return stored;
 
@@ -341,7 +354,11 @@ export async function findContact(db: Db, deps: ContactDeps, job: ContactJob): P
       const allowed = emails.filter((email) => !blocked.has(email));
       let best: Contact | null = null;
       for (const email of allowed) {
-        const row = await storeContact(db, { companyId: company.id, email, source: 'company_page' });
+        const row = await storeContact(db, {
+          companyId: company.id,
+          email,
+          source: 'company_page',
+        });
         best ??= row;
       }
       if (best) return best;

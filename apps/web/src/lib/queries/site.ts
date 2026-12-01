@@ -114,7 +114,10 @@ export interface AddCompanyResult {
  * Inserts the company (reusing the row with the same domain) and its source. The company slug
  * comes from the name; a number is appended when another company already has it.
  */
-export async function addCompanyWithSource(db: Db, input: NewSourceInput): Promise<AddCompanyResult> {
+export async function addCompanyWithSource(
+  db: Db,
+  input: NewSourceInput,
+): Promise<AddCompanyResult> {
   return db.transaction(async (tx) => {
     const existing = await tx.execute<{ id: number; slug: string }>(
       sql`select id::int as "id", slug as "slug" from companies where domain = ${input.domain}`,

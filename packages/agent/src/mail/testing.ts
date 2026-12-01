@@ -16,7 +16,13 @@ export interface FakeMail extends MailProvider {
   /** Puts a message from someone else into a thread, as if it had arrived. */
   receive(
     threadId: string,
-    message: { from: string; subject?: string; body?: string; headers?: Record<string, string>; date?: Date },
+    message: {
+      from: string;
+      subject?: string;
+      body?: string;
+      headers?: Record<string, string>;
+      date?: Date;
+    },
   ): void;
   /** Makes the next sendDraft() throw, like a Gmail outage. */
   failNextSend(error?: Error): void;
@@ -72,7 +78,11 @@ export function fakeMail(options: { me?: string } = {}): FakeMail {
     async searchThreads(query) {
       const q = query.toLowerCase();
       return [...mail.threads.values()]
-        .filter((t) => t.messages.some((m) => `${m.from} ${m.to} ${m.subject} ${m.body}`.toLowerCase().includes(q)))
+        .filter((t) =>
+          t.messages.some((m) =>
+            `${m.from} ${m.to} ${m.subject} ${m.body}`.toLowerCase().includes(q),
+          ),
+        )
         .map((t) => ({ id: t.id, snippet: t.messages.at(-1)?.snippet ?? '' }));
     },
 

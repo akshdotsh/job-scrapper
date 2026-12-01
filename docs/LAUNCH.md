@@ -9,17 +9,17 @@ sitemaps, multi-user sign-in) do not apply.
 Set these where the site and the worker run (Vercel project settings, GitHub Actions secrets,
 or `.env` on your own machine). `.env.example` describes every one.
 
-| Variable | Needed by | Notes |
-| --- | --- | --- |
-| `DATABASE_URL` | site, worker | Postgres with the `postgis` extension available |
-| `APP_PASSWORD`, `SESSION_SECRET` | site | Without both, the site refuses every login |
-| `SITE_URL`, `CONTACT_EMAIL` | site, worker | Shown in the bot's User-Agent and on `/bot` |
-| `RESEND_API_KEY`, `ALERT_EMAIL`, `ALERT_FROM` | worker | Alerts and the open-jobs alarm |
-| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_FAST`, `CLAUDE_MODEL_DRAFT` | worker | Scoring, drafting, forms |
-| `GMAIL_OAUTH_CLIENT_PATH`, `GMAIL_TOKEN_PATH` | worker, mail MCP | Files outside the repo |
-| `MAIL_DAILY_CAP`, `MAIL_DEFAULT_TZ`, `AUTO_SEND_MIN_SCORE` | worker | Sending rules |
-| `HUNTER_API_KEY` | worker | Optional email verification |
-| `DATA_DIR` | site, worker | Resume and form screenshots; must be the same folder for both |
+| Variable                                                       | Needed by        | Notes                                                         |
+| -------------------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| `DATABASE_URL`                                                 | site, worker     | Postgres with the `postgis` extension available               |
+| `APP_PASSWORD`, `SESSION_SECRET`                               | site             | Without both, the site refuses every login                    |
+| `SITE_URL`, `CONTACT_EMAIL`                                    | site, worker     | Shown in the bot's User-Agent and on `/bot`                   |
+| `RESEND_API_KEY`, `ALERT_EMAIL`, `ALERT_FROM`                  | worker           | Alerts and the open-jobs alarm                                |
+| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_FAST`, `CLAUDE_MODEL_DRAFT` | worker           | Scoring, drafting, forms                                      |
+| `GMAIL_OAUTH_CLIENT_PATH`, `GMAIL_TOKEN_PATH`                  | worker, mail MCP | Files outside the repo                                        |
+| `MAIL_DAILY_CAP`, `MAIL_DEFAULT_TZ`, `AUTO_SEND_MIN_SCORE`     | worker           | Sending rules                                                 |
+| `HUNTER_API_KEY`                                               | worker           | Optional email verification                                   |
+| `DATA_DIR`                                                     | site, worker     | Resume and form screenshots; must be the same folder for both |
 
 - [ ] No secret is committed: `git grep -n "sk-ant\|re_[A-Za-z0-9]\{20\}"` returns nothing.
 - [ ] `.env` is not tracked (`git status` does not list it).
@@ -85,10 +85,10 @@ company pages.
 
 - [ ] `/bot` is reachable without logging in and shows `CONTACT_EMAIL`.
 - [ ] When a company asks for removal, within a day: `update companies set opt_out = true
-      where domain = 'their-domain.com';` The next sync closes its jobs and stops fetching
+    where domain = 'their-domain.com';` The next sync closes its jobs and stops fetching
       its sources; opted-out companies are hidden from every listing immediately.
 - [ ] When a person asks you to stop emailing: `insert into suppression (email, reason)
-      values ('them@example.com', 'asked_to_stop');` Replies that say so are caught
+    values ('them@example.com', 'asked_to_stop');` Replies that say so are caught
       automatically by `pnpm worker replies`.
 
 ## 9. Things this build does not verify for you

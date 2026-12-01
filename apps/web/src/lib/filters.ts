@@ -105,11 +105,22 @@ function choicePill<T extends string>(
 }
 
 /** The simple one-choice pills. City, Salary and All filters have their own menus. */
-export function buildPills(basePath: string, filters: JobFilters): Record<PillModel['id'], PillModel> {
+export function buildPills(
+  basePath: string,
+  filters: JobFilters,
+): Record<PillModel['id'], PillModel> {
   const params = filtersToParams(filters);
   const km = filters.km;
   return {
-    posted: choicePill(basePath, params, 'posted', 'Date posted', 'Any time', POSTED_OPTIONS, POSTED_LABELS),
+    posted: choicePill(
+      basePath,
+      params,
+      'posted',
+      'Date posted',
+      'Any time',
+      POSTED_OPTIONS,
+      POSTED_LABELS,
+    ),
     level: choicePill(
       basePath,
       params,

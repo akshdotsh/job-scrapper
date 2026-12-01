@@ -58,11 +58,24 @@ export async function saveProfileAction(
   let savedPath: string | undefined;
   if (resumeBytes) {
     const target = resumePath();
-    await mkdir(dataDir(), { recursive: true });
-    // Write beside the target, then swap, so a failed upload never leaves half a file.
-    const temp = path.join(dataDir(), `resume.${process.pid}.${Date.now()}.tmp`);
-    await writeFile(temp, resumeBytes, { mode: 0o600 });
-    await rename(temp, target);
+    try {
+      await mkdir(dataDir(), { recursive: true });
+      // Write beside the target, then swap, so a failed upload never leaves half a file.
+      const temp = path.join(dataDir(), `resume.${process.pid}.${Date.now()}.tmp`);
+      await writeFile(temp, resumeBytes, { mode: 0o600 });
+      await rename(temp, target);
+    } catch (err) {
+      // Serverless hosts have a read-only disk: say so instead of crashing the page.
+      const code = err instanceof Error && 'code' in err ? String(err.code) : 'unknown error';
+      return {
+        status: 'error',
+        message: 'Nothing was saved. The resume could not be stored on this server.',
+        errors: {
+          resume: `The data directory (DATA_DIR) is not writable here (${code}). Run the site on a machine with a writable disk to upload a resume, or save the profile without attaching one.`,
+        },
+        values,
+      };
+    }
     savedPath = target;
   }
 

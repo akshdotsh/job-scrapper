@@ -82,7 +82,9 @@ export function createPlaywrightFormPage(page: Page): FormPage {
 /** Some postings show the form only after one click on "Apply". */
 async function revealForm(page: Page): Promise<void> {
   if ((await page.locator('input[type="email"], input[type="file"]').count()) > 0) return;
-  const link = page.getByRole('link', { name: APPLY_LINK }).or(page.getByRole('button', { name: APPLY_LINK }));
+  const link = page
+    .getByRole('link', { name: APPLY_LINK })
+    .or(page.getByRole('button', { name: APPLY_LINK }));
   if ((await link.count()) === 0) return;
   await link.first().click();
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);

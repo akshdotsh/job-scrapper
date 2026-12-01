@@ -353,7 +353,6 @@ export const AREA_NAME_ROWS: string[] = [
 export const AMBIGUOUS_AREA_NAMES: Record<string, string[]> = {
   georgia: ['US', 'GE'],
   victoria: ['AU', 'CA'],
-  punjab: ['IN', 'PK'],
 };
 
 /** Words for a part of the world larger than a country. They never yield an ISO code. */

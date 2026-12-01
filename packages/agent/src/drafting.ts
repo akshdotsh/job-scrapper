@@ -5,7 +5,15 @@ import { existsSync } from 'node:fs';
 import * as cheerio from 'cheerio';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import { applications, companies, jobs, type Company, type Contact, type Db, type Job } from '@branchroles/db';
+import {
+  applications,
+  companies,
+  jobs,
+  type Company,
+  type Contact,
+  type Db,
+  type Job,
+} from '@branchroles/db';
 import type { ClaudeClient, PageFetcher } from './claude-types';
 import { companyDomain, findContact, findStoredContact, type EmailVerifier } from './contacts';
 import { defaultLog, excerpt, profileBlock, sampleEmailsBlock, type Log } from './context';
@@ -35,7 +43,8 @@ const MARKUP: { re: RegExp; what: string }[] = [
   { re: /\[[^\]]+\]\([^)]+\)/, what: 'markdown links' },
 ];
 
-const FOLLOW_UP_WORDS = /follow(?:ing)?[\s-]?up|write (?:to you )?again|email (?:you )?again|contact (?:you )?again|hear from me/i;
+const FOLLOW_UP_WORDS =
+  /follow(?:ing)?[\s-]?up|write (?:to you )?again|email (?:you )?again|contact (?:you )?again|hear from me/i;
 const OPT_OUT_WORDS = /n['’]t\b|\bnot\b|\bno\b|\bstop\b|\brather\b|\bprefer\b|\bopt out\b/i;
 
 /** True for a line that tells the reader they can ask not to be followed up. */
@@ -43,25 +52,36 @@ export function isOptOutLine(line: string): boolean {
   return FOLLOW_UP_WORDS.test(line) && OPT_OUT_WORDS.test(line);
 }
 
-const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 
 /**
  * What is wrong with a draft, by the rules that do not need a model: at most 130 words, plain
  * text, and a close with the owner's real name and a line offering not to be followed up.
  * Empty when the draft is acceptable.
  */
-export function draftProblems(draft: { subject: string; body: string }, fullName: string): string[] {
+export function draftProblems(
+  draft: { subject: string; body: string },
+  fullName: string,
+): string[] {
   const problems: string[] = [];
   const subject = draft.subject.trim();
-  if (subject === '' || /[\r\n]/.test(subject)) problems.push('The subject must be one non-empty line.');
+  if (subject === '' || /[\r\n]/.test(subject))
+    problems.push('The subject must be one non-empty line.');
 
   const words = countWords(draft.body);
   if (words === 0) problems.push('The body is empty.');
   if (words > MAX_BODY_WORDS) {
-    problems.push(`The body is ${words} words; the limit is ${MAX_BODY_WORDS} including the sign-off.`);
+    problems.push(
+      `The body is ${words} words; the limit is ${MAX_BODY_WORDS} including the sign-off.`,
+    );
   }
   for (const { re, what } of MARKUP) {
-    if (re.test(draft.body) || re.test(subject)) problems.push(`Plain text only: remove the ${what}.`);
+    if (re.test(draft.body) || re.test(subject))
+      problems.push(`Plain text only: remove the ${what}.`);
   }
 
   const lines = draft.body
@@ -153,7 +173,10 @@ function pageText(html: string, maxChars: number): string {
   return excerpt($.root().text(), maxChars);
 }
 
-function postingBlock(job: Pick<Job, 'title' | 'locationText' | 'descriptionText'>, company: Pick<Company, 'name'>) {
+function postingBlock(
+  job: Pick<Job, 'title' | 'locationText' | 'descriptionText'>,
+  company: Pick<Company, 'name'>,
+) {
   return [
     `Company: ${company.name}`,
     `Role: ${job.title}`,
@@ -196,11 +219,15 @@ interface DraftInputs {
 }
 
 /** Draft, check in code, check with the model; one redraft with the reasons, then give up. */
-export async function draftAndCheck(claude: ClaudeClient, input: DraftInputs): Promise<DraftOutcome> {
+export async function draftAndCheck(
+  claude: ClaudeClient,
+  input: DraftInputs,
+): Promise<DraftOutcome> {
   const { profile } = input;
   const profileText = profileBlock(profile.profile);
   const posting = postingBlock(input.job, input.company);
-  const facts = input.facts.length > 0 ? input.facts.map((f) => `- ${f}`).join('\n') : '(none found)';
+  const facts =
+    input.facts.length > 0 ? input.facts.map((f) => `- ${f}`).join('\n') : '(none found)';
   const reader = input.contact.name
     ? `${input.contact.name}${input.contact.role ? `, ${input.contact.role}` : ''}`
     : 'the hiring team (no name known: use a neutral greeting)';
@@ -250,16 +277,28 @@ export async function draftAndCheck(claude: ClaudeClient, input: DraftInputs): P
 /** The text of the one follow-up, or null when two attempts both broke the content rules. */
 export async function draftFollowup(
   claude: ClaudeClient,
-  input: { profile: ProfileData; subject: string; firstEmail: string; jobTitle: string; companyName: string },
+  input: {
+    profile: ProfileData;
+    subject: string;
+    firstEmail: string;
+    jobTitle: string;
+    companyName: string;
+  },
 ): Promise<string | null> {
   const fullName = input.profile.profile.fullName;
   let problems: string[] = [];
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const retry = problems.length === 0 ? '' : `\n\nYour last attempt broke these rules:\n${problems.map((p) => `- ${p}`).join('\n')}`;
+    const retry =
+      problems.length === 0
+        ? ''
+        : `\n\nYour last attempt broke these rules:\n${problems.map((p) => `- ${p}`).join('\n')}`;
     const { body } = await claude.structured({
       tier: 'draft',
       system: FOLLOWUP_SYSTEM,
-      cachedContext: [profileBlock(input.profile.profile), sampleEmailsBlock(input.profile.sampleEmails)],
+      cachedContext: [
+        profileBlock(input.profile.profile),
+        sampleEmailsBlock(input.profile.sampleEmails),
+      ],
       user: `Company: ${input.companyName}\nRole: ${input.jobTitle}\n\nTHE FIRST EMAIL\nSubject: ${input.subject}\n${input.firstEmail}${retry}`,
       schema: followupSchema,
     });
@@ -404,12 +443,16 @@ export async function runDrafting(
           await createDraftForApplication(db, deps.mail, application.id);
         } catch (error) {
           // The text is saved; `worker send` creates the Gmail draft when it is missing.
-          log(`draft: application ${application.id}: Gmail draft not created: ${error instanceof Error ? error.message : String(error)}`);
+          log(
+            `draft: application ${application.id}: Gmail draft not created: ${error instanceof Error ? error.message : String(error)}`,
+          );
         }
       }
     } catch (error) {
       summary.failed += 1;
-      log(`draft: application ${application.id} skipped: ${error instanceof Error ? error.message : String(error)}`);
+      log(
+        `draft: application ${application.id} skipped: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
   return summary;

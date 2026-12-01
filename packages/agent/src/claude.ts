@@ -124,20 +124,34 @@ function describeApiError(error: unknown): ClaudeRequestError {
     );
   }
   if (error instanceof Anthropic.BadRequestError) {
-    return new ClaudeRequestError(`Claude API rejected the request (400): ${error.message}`, 400, false, {
-      cause: error,
-    });
+    return new ClaudeRequestError(
+      `Claude API rejected the request (400): ${error.message}`,
+      400,
+      false,
+      {
+        cause: error,
+      },
+    );
   }
   if (error instanceof Anthropic.RateLimitError) {
-    return new ClaudeRequestError('Claude API rate limit reached (429). Try again later.', 429, true, {
+    return new ClaudeRequestError(
+      'Claude API rate limit reached (429). Try again later.',
+      429,
+      true,
+      {
+        cause: error,
+      },
+    );
+  }
+  if (error instanceof Anthropic.APIConnectionTimeoutError) {
+    return new ClaudeRequestError('Claude API request timed out.', undefined, true, {
       cause: error,
     });
   }
-  if (error instanceof Anthropic.APIConnectionTimeoutError) {
-    return new ClaudeRequestError('Claude API request timed out.', undefined, true, { cause: error });
-  }
   if (error instanceof Anthropic.APIConnectionError) {
-    return new ClaudeRequestError('Could not reach the Claude API.', undefined, true, { cause: error });
+    return new ClaudeRequestError('Could not reach the Claude API.', undefined, true, {
+      cause: error,
+    });
   }
   if (error instanceof Anthropic.InternalServerError) {
     return new ClaudeRequestError(

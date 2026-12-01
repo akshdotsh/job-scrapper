@@ -13,7 +13,8 @@ const parser = new XMLParser({
 });
 
 export function parseXml(provider: string, text: string): unknown {
-  const body = text.replace(/^﻿/, '').trimStart();
+  // A byte-order mark is not markup.
+  const body = (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).trimStart();
   if (!body.startsWith('<')) {
     throw new FeedShapeError(provider, `body is not XML (starts "${body.slice(0, 60)}")`);
   }

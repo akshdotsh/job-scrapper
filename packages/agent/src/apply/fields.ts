@@ -47,7 +47,10 @@ const PLATFORM_FIELDS: Record<Platform, NameMap> = {
     [/^(job_application\[)?phone\]?$/, 'phone'],
     [/^(job_application\[)?resume\]?$/, 'resume'],
     [/^(job_application\[)?(location|candidate-location)\]?$/, 'location'],
-    [/^(job_application\[)?(cover_letter|cover_letter_text|resume_text|preferred_name)\]?$/, 'optionalExtra'],
+    [
+      /^(job_application\[)?(cover_letter|cover_letter_text|resume_text|preferred_name)\]?$/,
+      'optionalExtra',
+    ],
   ],
   lever: [
     [/^name$/, 'fullName'],
@@ -90,9 +93,18 @@ const LABEL_FIELDS: NameMap = [
   [/^(resume|cv|resume\/cv|cv\/resume|resume or cv|curriculum vitae)( upload)?$/, 'resume'],
   [/^linkedin( profile)?( url| link)?$/, 'linkedin'],
   [/^github( profile)?( url| link)?$/, 'github'],
-  [/^(portfolio|website|personal website|personal site)( url| link)?$|^portfolio\/website$/, 'portfolio'],
-  [/^current (company|employer|organi[sz]ation)( name)?$|^(company|employer)( name)?$/, 'currentCompany'],
-  [/^(current )?(location|city)( \(city\))?$|^where are you (currently )?(located|based)$/, 'location'],
+  [
+    /^(portfolio|website|personal website|personal site)( url| link)?$|^portfolio\/website$/,
+    'portfolio',
+  ],
+  [
+    /^current (company|employer|organi[sz]ation)( name)?$|^(company|employer)( name)?$/,
+    'currentCompany',
+  ],
+  [
+    /^(current )?(location|city)( \(city\))?$|^where are you (currently )?(located|based)$/,
+    'location',
+  ],
   [/^cover letter$|^additional information$/, 'optionalExtra'],
 ];
 
@@ -127,10 +139,13 @@ export function normaliseQuestion(text: string): string {
 
 function truthfulKind(label: string): TruthfulKind | null {
   if (WORK_AUTH.test(label)) return 'workAuthorisation';
-  if (SALARY.test(label)) return /\b(current|present|last|previous)\b/i.test(label) ? 'currentSalary' : 'expectedSalary';
+  if (SALARY.test(label))
+    return /\b(current|present|last|previous)\b/i.test(label) ? 'currentSalary' : 'expectedSalary';
   if (NOTICE.test(label)) return 'noticePeriod';
   if (YEARS.test(label) && EXPERIENCE.test(label)) {
-    return TOTAL_EXPERIENCE.test(normaliseQuestion(label)) ? 'totalExperience' : 'specificExperience';
+    return TOTAL_EXPERIENCE.test(normaliseQuestion(label))
+      ? 'totalExperience'
+      : 'specificExperience';
   }
   return null;
 }
@@ -156,7 +171,8 @@ export function classifyField(platform: Platform, field: FormField): FieldClass 
   if (field.type === 'file' && /resume|\bcv\b|curriculum vitae/i.test(field.label)) {
     return { kind: 'standard', standard: 'resume' };
   }
-  if (field.type === 'checkbox' && isPrivacyAcknowledgement(field.label)) return { kind: 'privacy' };
+  if (field.type === 'checkbox' && isPrivacyAcknowledgement(field.label))
+    return { kind: 'privacy' };
   return { kind: 'custom' };
 }
 

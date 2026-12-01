@@ -25,9 +25,15 @@ function fakeVerifier(verdicts: Record<string, 'valid' | 'invalid' | 'unknown'>)
 describe('extractHiringManager', () => {
   it.each([
     ['Hiring manager: Jane Doe\nLocation: Pune', { name: 'Jane Doe', role: null }],
-    ['The hiring manager is Ravi Menon and the team is five people.', { name: 'Ravi Menon', role: null }],
+    [
+      'The hiring manager is Ravi Menon and the team is five people.',
+      { name: 'Ravi Menon', role: null },
+    ],
     ['You will report to Jane Doe, VP Engineering.', { name: 'Jane Doe', role: 'VP Engineering' }],
-    ['Reporting to our CTO, Mary-Ann O\'Neil, you will own the API.', { name: "Mary-Ann O'Neil", role: 'CTO' }],
+    [
+      "Reporting to our CTO, Mary-Ann O'Neil, you will own the API.",
+      { name: "Mary-Ann O'Neil", role: 'CTO' },
+    ],
     ['Hiring Manager: Jane Doe Senior Director of Data', { name: 'Jane Doe', role: null }],
   ])('%s', (text, expected) => {
     expect(extractHiringManager(text)).toEqual(expected);
@@ -64,7 +70,11 @@ describe('recruitingEmailsInPage', () => {
 
 describe('emailPatterns', () => {
   it('builds first@, first.last@ and flast@', () => {
-    expect(emailPatterns('Jane Doe', 'acme.test')).toEqual(['jane@acme.test', 'jane.doe@acme.test', 'jdoe@acme.test']);
+    expect(emailPatterns('Jane Doe', 'acme.test')).toEqual([
+      'jane@acme.test',
+      'jane.doe@acme.test',
+      'jdoe@acme.test',
+    ]);
     expect(emailPatterns("Zoë Mary O'Neil", 'acme.test')).toEqual([
       'zoe@acme.test',
       'zoe.oneil@acme.test',
@@ -87,12 +97,17 @@ describe('createHunterVerifier', () => {
     const seen: { url: string; key: string | null }[] = [];
     const fetchImpl: typeof fetch = async (input, init) => {
       seen.push({ url: String(input), key: new Headers(init?.headers).get('x-api-key') });
-      return new Response(JSON.stringify({ data: { status: 'valid', score: 96 } }), { status: 200 });
+      return new Response(JSON.stringify({ data: { status: 'valid', score: 96 } }), {
+        status: 200,
+      });
     };
     const verifier = createHunterVerifier({ HUNTER_API_KEY: 'test-key' }, fetchImpl);
     expect(await verifier?.verify('jane.doe@acme.test')).toBe('valid');
     expect(seen).toEqual([
-      { url: 'https://api.hunter.io/v2/email-verifier?email=jane.doe%40acme.test', key: 'test-key' },
+      {
+        url: 'https://api.hunter.io/v2/email-verifier?email=jane.doe%40acme.test',
+        key: 'test-key',
+      },
     ]);
     expect(seen[0]?.url).not.toContain('test-key');
 
@@ -139,12 +154,17 @@ describe('findContact', () => {
     const acme = await seedCompany(t, { slug: 'acme' });
     const job = await seedJob(t, acme);
     const pages = fakePages({
-      'https://acme.test/contact': '<a href="mailto:talent@acme.test">Talent</a> <a href="mailto:sales@acme.test">Sales</a>',
+      'https://acme.test/contact':
+        '<a href="mailto:talent@acme.test">Talent</a> <a href="mailto:sales@acme.test">Sales</a>',
       'https://acme.test/team': '<a href="mailto:careers@acme.test">Careers</a>',
     });
 
     const found = await findContact(t.db, { pages }, job);
-    expect(found).toMatchObject({ email: 'talent@acme.test', source: 'company_page', verified: true });
+    expect(found).toMatchObject({
+      email: 'talent@acme.test',
+      source: 'company_page',
+      verified: true,
+    });
     expect(pages.calls).toEqual(['https://acme.test/careers', 'https://acme.test/contact']);
     expect((await allContacts()).map((c) => c.email)).toEqual(['talent@acme.test']);
 
@@ -157,7 +177,9 @@ describe('findContact', () => {
   it('step 3: fetches at most four pages, only on the company site, and never invents an address', async () => {
     const acme = await seedCompany(t, { slug: 'acme' });
     const job = await seedJob(t, acme);
-    const pages = fakePages({ 'https://acme.test/about': '<p>We build ledgers. Follow us on LinkedIn.</p>' });
+    const pages = fakePages({
+      'https://acme.test/about': '<p>We build ledgers. Follow us on LinkedIn.</p>',
+    });
 
     expect(await findContact(t.db, { pages }, job)).toBeNull();
     expect(pages.calls).toEqual([
@@ -171,7 +193,9 @@ describe('findContact', () => {
 
   it('steps 2 and 4: a named hiring manager plus a verified pattern', async () => {
     const acme = await seedCompany(t, { slug: 'acme' });
-    const job = await seedJob(t, acme, { descriptionText: 'You will report to Jane Doe, VP Engineering.' });
+    const job = await seedJob(t, acme, {
+      descriptionText: 'You will report to Jane Doe, VP Engineering.',
+    });
     const { verifier, asked } = fakeVerifier({ 'jane.doe@acme.test': 'valid' });
 
     const found = await findContact(t.db, { pages: fakePages(), verifier }, job);
@@ -192,7 +216,9 @@ describe('findContact', () => {
     const job = await seedJob(t, acme, { descriptionText: 'Hiring manager: Jane Doe' });
 
     const unsure = fakeVerifier({ 'jane@acme.test': 'unknown', 'jane.doe@acme.test': 'invalid' });
-    expect(await findContact(t.db, { pages: fakePages(), verifier: unsure.verifier }, job)).toBeNull();
+    expect(
+      await findContact(t.db, { pages: fakePages(), verifier: unsure.verifier }, job),
+    ).toBeNull();
     expect(unsure.asked).toHaveLength(3);
 
     // Without a verifier the step is skipped entirely.
@@ -210,10 +236,19 @@ describe('findContact', () => {
 
   it('step 5: a contact the owner pasted wins, before any network work', async () => {
     const acme = await seedCompany(t, { slug: 'acme' });
-    const job = await seedJob(t, acme, { descriptionText: 'Hiring manager: Jane Doe. Or write to jobs@acme.test.' });
+    const job = await seedJob(t, acme, {
+      descriptionText: 'Hiring manager: Jane Doe. Or write to jobs@acme.test.',
+    });
     await seedContact(t, acme, { email: 'jobs@acme.test', source: 'posting' });
-    await seedContact(t, acme, { email: 'founder@acme.test', source: 'manual', verified: false, name: 'Sam Lee' });
-    const pages = fakePages({ 'https://acme.test/careers': '<a href="mailto:careers@acme.test">x</a>' });
+    await seedContact(t, acme, {
+      email: 'founder@acme.test',
+      source: 'manual',
+      verified: false,
+      name: 'Sam Lee',
+    });
+    const pages = fakePages({
+      'https://acme.test/careers': '<a href="mailto:careers@acme.test">x</a>',
+    });
     const { verifier, asked } = fakeVerifier({ 'jane@acme.test': 'valid' });
 
     const found = await findContact(t.db, { pages, verifier }, job);
@@ -225,7 +260,9 @@ describe('findContact', () => {
   it('follows the ladder order: posting, then company pages, then pattern', async () => {
     const acme = await seedCompany(t, { slug: 'acme' });
     const job = await seedJob(t, acme, { descriptionText: 'Hiring manager: Jane Doe' });
-    const pages = fakePages({ 'https://acme.test/careers': '<a href="mailto:careers@acme.test">x</a>' });
+    const pages = fakePages({
+      'https://acme.test/careers': '<a href="mailto:careers@acme.test">x</a>',
+    });
     const { verifier, asked } = fakeVerifier({ 'jane@acme.test': 'valid' });
 
     const found = await findContact(t.db, { pages, verifier }, job);
@@ -242,12 +279,16 @@ describe('findContact', () => {
       { email: 'careers@acme.test', reason: 'asked_to_stop' },
     ]);
     const pages = fakePages({
-      'https://acme.test/careers': '<a href="mailto:careers@acme.test">x</a> <a href="mailto:hr@acme.test">y</a>',
+      'https://acme.test/careers':
+        '<a href="mailto:careers@acme.test">x</a> <a href="mailto:hr@acme.test">y</a>',
     });
 
     const found = await findContact(t.db, { pages }, job);
     expect(found?.email).toBe('hr@acme.test');
-    expect((await allContacts()).map((c) => c.email).sort()).toEqual(['Jobs@acme.test', 'hr@acme.test']);
+    expect((await allContacts()).map((c) => c.email).sort()).toEqual([
+      'Jobs@acme.test',
+      'hr@acme.test',
+    ]);
   });
 
   it('returns null for a company with no website or domain, without fetching', async () => {

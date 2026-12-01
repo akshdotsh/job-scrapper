@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { alertsSent, companies, jobs, savedSearches, sources } from '@branchroles/db';
 import { createTestDb, type TestDb } from '@branchroles/db/testing';
@@ -151,7 +152,7 @@ describe('checkOpenJobsDrop', () => {
         alarm: false,
       });
 
-      await db2.sql`update jobs set closed_at = ${justNow} where source_job_id = '1'`;
+      await db2.db.update(jobs).set({ closedAt: justNow }).where(eq(jobs.sourceJobId, '1'));
       const check = await checkOpenJobsDrop(db2.db, now);
       expect(check).toMatchObject({ openNow: 8, openDayAgo: 10, alarm: true });
       expect(check.drop).toBeCloseTo(0.2);

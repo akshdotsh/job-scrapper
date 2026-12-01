@@ -53,7 +53,9 @@ export interface AuthConfig {
 }
 
 /** Null when the site is not configured for login: it then refuses everyone, never opens up. */
-export function authConfig(env: Record<string, string | undefined> = process.env): AuthConfig | null {
+export function authConfig(
+  env: Record<string, string | undefined> = process.env,
+): AuthConfig | null {
   const password = env.APP_PASSWORD;
   const secret = env.SESSION_SECRET;
   if (!password || !secret) return null;
@@ -63,7 +65,10 @@ export function authConfig(env: Record<string, string | undefined> = process.env
 /** Where to go after login: only a path on this site, never another origin. */
 export function safeNextPath(next: string | undefined | null): string {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return '/';
-  if (/[\u0000-\u001f]/.test(next)) return '/';
+  // No control characters (tabs and newlines are stripped by browsers when parsing URLs).
+  for (let i = 0; i < next.length; i += 1) {
+    if (next.charCodeAt(i) < 32) return '/';
+  }
   if (next === '/login' || next.startsWith('/login?')) return '/';
   return next;
 }

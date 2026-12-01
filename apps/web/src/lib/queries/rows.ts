@@ -1,7 +1,13 @@
 // Helpers for raw `db.execute(sql...)` rows. The postgres-js driver under Drizzle hands
 // timestamps, numerics and bigints back as text for raw queries, so they are converted here.
 import { sql, type SQL } from 'drizzle-orm';
-import { searchJobs, type Db, type JobFilters, type JobListRow, type SearchOptions } from '@branchroles/db';
+import {
+  searchJobs,
+  type Db,
+  type JobFilters,
+  type JobListRow,
+  type SearchOptions,
+} from '@branchroles/db';
 
 /** Parses Postgres timestamptz text ("2026-11-30 19:38:05.125429+00"); passes Dates through. */
 export function toDate(value: unknown): Date | null {
@@ -50,9 +56,9 @@ export function textArray(values: readonly string[]): SQL {
   )}]::text[]`;
 }
 
-export function fixJobDates<T extends { postedAt: unknown; firstSeenAt: unknown; lastSeenAt: unknown }>(
-  row: T,
-): T & { postedAt: Date | null; firstSeenAt: Date; lastSeenAt: Date } {
+export function fixJobDates<
+  T extends { postedAt: unknown; firstSeenAt: unknown; lastSeenAt: unknown },
+>(row: T): T & { postedAt: Date | null; firstSeenAt: Date; lastSeenAt: Date } {
   return {
     ...row,
     postedAt: toDate(row.postedAt),

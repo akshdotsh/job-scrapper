@@ -28,10 +28,15 @@ export async function Header() {
         <Logo />
         {authed ? (
           <>
-            <Suspense fallback={<div className="order-3 w-full md:order-none md:flex-[1_1_260px]" />}>
+            <Suspense
+              fallback={<div className="order-3 w-full md:order-none md:flex-[1_1_260px]" />}
+            >
               <HeaderSearch />
             </Suspense>
-            <nav aria-label="Main" className="ml-auto hidden flex-wrap items-center gap-x-5 gap-y-1 md:flex">
+            <nav
+              aria-label="Main"
+              className="ml-auto hidden flex-wrap items-center gap-x-5 gap-y-1 md:flex"
+            >
               {MAIN_NAV.map((item) => (
                 <DesktopNavLink key={item.href} item={item} />
               ))}

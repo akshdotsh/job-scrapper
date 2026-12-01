@@ -226,6 +226,16 @@
 .graph-canvas .react-flow__node {
   cursor: default;
 }
+/* "group" is also the name of a built-in React Flow node type; drop the frame it brings. */
+.graph-canvas .react-flow__node-group {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  text-align: left;
+}
 .graph-canvas .react-flow__handle {
   width: 10px;
   height: 10px;

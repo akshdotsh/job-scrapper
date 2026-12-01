@@ -148,7 +148,10 @@ export interface FakeSession extends FormSession {
   closed: boolean;
 }
 
-export function createFakeSession(page: FakeFormPage, options: { headful?: boolean } = {}): FakeSession {
+export function createFakeSession(
+  page: FakeFormPage,
+  options: { headful?: boolean } = {},
+): FakeSession {
   const session: FakeSession = {
     page,
     headful: options.headful ?? false,

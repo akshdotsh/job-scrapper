@@ -3,6 +3,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FeedShapeError, HttpError } from '@branchroles/adapters';
+import { CrawlStopError, CustomGiveUpError, SourceNotModified } from '@branchroles/crawler';
 import { companies, contacts, fetchRuns, jobs, seed, sources, type Source } from '@branchroles/db';
 import { createTestDb, type TestDb } from '@branchroles/db/testing';
 import { clearGeocodeMemo } from '../src/sync/geocode';
@@ -468,5 +469,113 @@ describe('runSync', () => {
     const summary = await runSync(deps);
     expect(summary).toMatchObject({ sources: 1, ok: 1, added: 1 });
     expect(summary.outcomes[0]?.sourceId).toBe(due.id);
+  });
+});
+
+describe('sync: custom careers pages', () => {
+  it('a 304 keeps every open job open and counts as a success', async () => {
+    const source = await newSource();
+    ats.answer = [rawJob('a'), rawJob('b')];
+    await sync(source);
+
+    clock = new Date(clock.getTime() + 6 * HOUR);
+    ats.answer = new SourceNotModified('https://acme.example/careers');
+    const outcome = await sync(source);
+
+    expect(outcome).toMatchObject({ status: 'ok', httpStatus: 304, closed: 0 });
+    const rows = await jobsOf(source);
+    expect(rows.every((r) => r.closedAt === null)).toBe(true);
+    expect(rows.every((r) => r.lastSeenAt.getTime() === clock.getTime())).toBe(true);
+    expect((await reload(source)).consecutiveFailures).toBe(0);
+  });
+
+  it('a page that never produced jobs is marked dead with the reason', async () => {
+    const source = await newSource();
+    ats.answer = new CustomGiveUpError('https://acme.example/careers', 'no job data on the page');
+    const outcome = await sync(source);
+
+    expect(outcome.status).toBe('error');
+    const row = await reload(source);
+    expect(row.status).toBe('dead');
+    expect(row.deadReason).toContain('no job data on the page');
+  });
+
+  it('a page that worked before is not killed by one empty day', async () => {
+    const source = await newSource();
+    ats.answer = [rawJob('a')];
+    await sync(source);
+
+    ats.answer = new CustomGiveUpError('https://acme.example/careers', 'no job data on the page');
+    await sync(source);
+
+    const row = await reload(source);
+    expect(row).toMatchObject({ status: 'active', consecutiveFailures: 1 });
+    expect((await jobsOf(source))[0]?.closedAt).toBeNull();
+  });
+
+  it('a 403 or 429 from the site waits a day before the next try', async () => {
+    const source = await newSource();
+    ats.answer = new CrawlStopError(429, 'acme.example');
+    await sync(source);
+
+    const row = await reload(source);
+    expect(row.consecutiveFailures).toBe(1);
+    expect(row.nextFetchAt.getTime() - clock.getTime()).toBe(DAY);
+  });
+});
+
+describe('sync: job boards are a window, not the full list', () => {
+  it('a board job that scrolls out of the feed stays open until unseen for 30 days', async () => {
+    n += 1;
+    const [boardSource] = await t.db
+      .insert(sources)
+      .values({ kind: 'board', provider: 'fakeboard', url: `https://board.example/window-${n}` })
+      .returning();
+    if (!boardSource) throw new Error('no board source');
+    const company = { name: `Window Co ${n}`, website: `https://window${n}.example` };
+
+    board.answer = [rawJob('old', { company }), rawJob('new', { company })];
+    await syncSource(deps, boardSource);
+
+    // Newer jobs pushed 'old' out of the window: it is not filled, so it stays open.
+    clock = new Date(clock.getTime() + 7 * DAY);
+    board.answer = [rawJob('new', { company })];
+    const week = await syncSource(deps, boardSource);
+    expect(week.closed).toBe(0);
+
+    clock = new Date(clock.getTime() + 24 * DAY);
+    const month = await syncSource(deps, boardSource);
+    expect(month.closed).toBe(1);
+    const rows = await t.db.select().from(jobs).where(eq(jobs.sourceId, boardSource.id));
+    expect(rows.find((r) => r.sourceJobId === 'old')?.closedAt).not.toBeNull();
+    expect(rows.find((r) => r.sourceJobId === 'new')?.closedAt).toBeNull();
+  });
+});
+
+describe('sync: force and company-name tags', () => {
+  it('rewrites unchanged jobs when forced, and never tags a company with its own name', async () => {
+    const source = await newSource();
+    const named = async (raw: Parameters<typeof stubNormalize>[0]) => ({
+      ...(await stubNormalize(raw)),
+      techTags: ['Go', `acme ${n}`],
+    });
+    ats.answer = [rawJob('a')];
+    await syncSource({ ...deps, normalize: named }, await reload(source));
+    expect((await jobsOf(source))[0]?.techTags).toEqual(['Go']);
+
+    const retagged = async (raw: Parameters<typeof stubNormalize>[0]) => ({
+      ...(await stubNormalize(raw)),
+      techTags: ['Rust'],
+    });
+    // Same content hash: a normal run leaves the row alone...
+    await syncSource({ ...deps, normalize: retagged }, await reload(source));
+    expect((await jobsOf(source))[0]?.techTags).toEqual(['Go']);
+    // ...and a forced run applies the new rules.
+    const forced = await syncSource(
+      { ...deps, normalize: retagged, force: true },
+      await reload(source),
+    );
+    expect(forced).toMatchObject({ added: 0, changed: 1, closed: 0 });
+    expect((await jobsOf(source))[0]?.techTags).toEqual(['Rust']);
   });
 });

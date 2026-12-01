@@ -13,6 +13,8 @@ export interface SyncDeps {
   normalize: (raw: RawJob) => Promise<NormalizedJob>;
   now?: () => Date;
   log?: (message: string) => void;
+  /** Rewrite every job in the feed even when its hash is unchanged (after a rules change). */
+  force?: boolean;
 }
 
 export type RunStatus = 'ok' | 'not_found' | 'error';

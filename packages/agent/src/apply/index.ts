@@ -79,7 +79,10 @@ function keyFields(fields: FormField[]): Array<{ key: string; field: FormField }
   const counts = new Map<string, number>();
   for (const field of fields) counts.set(base(field), (counts.get(base(field)) ?? 0) + 1);
   return fields.map((field) => ({
-    key: (counts.get(base(field)) ?? 0) > 1 ? `${base(field)} (${field.name || field.selector})` : base(field),
+    key:
+      (counts.get(base(field)) ?? 0) > 1
+        ? `${base(field)} (${field.name || field.selector})`
+        : base(field),
     field,
   }));
 }
@@ -279,6 +282,14 @@ export async function submitApplication(
     }
 
     const problem = await refill(page, saved);
+    // A hard stop that shows up during the re-fill outranks "the form changed".
+    const stopBeforeSubmit = await detectHardStop(page);
+    if (stopBeforeSubmit) {
+      leaveOpen = session.headful;
+      return await needsInput(db, applicationId, stopBeforeSubmit.kind, stopBeforeSubmit.message, {
+        pageLeftOpen: leaveOpen,
+      });
+    }
     if (problem) {
       // What the owner approved is not what would be sent: it has to be prepared and reviewed again.
       return await needsInput(
@@ -288,14 +299,6 @@ export async function submitApplication(
         `The form changed since it was reviewed (${problem}): review it again`,
         { values: { formApproved: false, formScreenshotPath: null } },
       );
-    }
-
-    const stopBeforeSubmit = await detectHardStop(page);
-    if (stopBeforeSubmit) {
-      leaveOpen = session.headful;
-      return await needsInput(db, applicationId, stopBeforeSubmit.kind, stopBeforeSubmit.message, {
-        pageLeftOpen: leaveOpen,
-      });
     }
 
     const before = await snapshot(page);
@@ -362,7 +365,13 @@ export async function runApply(
   deps: ApplyDeps,
   options: { limit?: number } = {},
 ): Promise<ApplyRunResult> {
-  const result: ApplyRunResult = { prepared: 0, submitted: 0, needsInput: 0, skipped: 0, failures: [] };
+  const result: ApplyRunResult = {
+    prepared: 0,
+    submitted: 0,
+    needsInput: 0,
+    skipped: 0,
+    failures: [],
+  };
   const limit = options.limit ?? 10;
   const pauseMs = deps.pauseMs ?? 4_000;
 
@@ -402,7 +411,8 @@ export async function runApply(
         await sessions.at(-1)?.waitUntilClosed?.();
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      // First line only: a Playwright error goes on to log the values it was typing.
+      const [message = ''] = (error instanceof Error ? error.message : String(error)).split('\n');
       result.skipped += 1;
       result.failures.push({ applicationId: id, error: message });
       console.error(`apply: application ${id} failed during ${step}: ${message}`);

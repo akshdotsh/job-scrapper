@@ -1,0 +1,159 @@
+{
+  "total": 7,
+  "jobPostings": [
+    {
+      "title": "Compensation Partner",
+      "externalPath": "/job/Hybrid---Texas-Westlake/Compensation-Partner_R0014470-1",
+      "locationsText": "2 Locations",
+      "postedOn": "Posted 20 Days Ago",
+      "bulletFields": [
+        "R0014470"
+      ]
+    }
+  ],
+  "facets": [
+    {
+      "facetParameter": "jobCategory",
+      "descriptor": "Job Category",
+      "values": [
+        {
+          "descriptor": "Human Resources",
+          "id": "0383bc022d12011557fd3f9114ac8e3f",
+          "count": 3
+        },
+        {
+          "descriptor": "Legal Group",
+          "id": "0383bc022d120145df17379114ac8a3f",
+          "count": 2
+        },
+        {
+          "descriptor": "Sales",
+          "id": "0383bc022d12016d97e44d9114ac943f",
+          "count": 1
+        },
+        {
+          "descriptor": "Administrative",
+          "id": "0ff1a08215b11001cc77eceaed420000",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "facetParameter": "workerSubType",
+      "descriptor": "Job Type",
+      "values": [
+        {
+          "descriptor": "Regular",
+          "id": "717f8903a93f011fdbebe77868340105",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "facetParameter": "timeType",
+      "descriptor": "Time Type",
+      "values": [
+        {
+          "descriptor": "Full time",
+          "id": "f64e394be58f0164afcc764114334900",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "facetParameter": "locationMainGroup",
+      "values": [
+        {
+          "facetParameter": "locationCountry",
+          "descriptor": "Location Country",
+          "values": [
+            {
+              "descriptor": "Ireland",
+              "id": "04a05835925f45b3a59406a2a6b72c8a",
+              "count": 2
+            },
+            {
+              "descriptor": "United States of America",
+              "id": "bc33aa3152ec42d4995f4791a106ed09",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "facetParameter": "locationRegionStateProvince",
+          "descriptor": "Location Region/State/Province",
+          "values": [
+            {
+              "descriptor": "Dublin",
+              "id": "deaadda0e7dc4726a28d1221725f3de5",
+              "count": 2
+            },
+            {
+              "descriptor": "Mississippi",
+              "id": "7c552cab901d4a1aa359a9cfc62850a7",
+              "count": 3
+            },
+            {
+              "descriptor": "Texas",
+              "id": "fc77e3a1ab36487f9646d14f7242dd77",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "facetParameter": "locations",
+          "descriptor": "Locations",
+          "values": [
+            {
+              "descriptor": "Hybrid - Ireland (Dublin)",
+              "id": "a1c26dff28081001527e382ab6000000",
+              "count": 2
+            },
+            {
+              "descriptor": "Hybrid - Texas (Westlake)",
+              "id": "e309945d02871001ee5f60b26a1a0000",
+              "count": 3
+            },
+            {
+              "descriptor": "Remote - USA",
+              "id": "1e49e7a4b95301c2312117205f015bbc",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "facetParameter": "distance",
+      "descriptor": "Distance",
+      "values": [
+        {
+          "descriptor": "10 miles",
+          "id": "a538cdb60a631000078a2c60ed1700f3",
+          "count": 1
+        },
+        {
+          "descriptor": "25 miles",
+          "id": "a538cdb60a631000078a2c6a410300f4",
+          "count": 1
+        },
+        {
+          "descriptor": "50 miles",
+          "id": "a538cdb60a631000078a2c6eadd300f5",
+          "count": 1
+        },
+        {
+          "descriptor": "100 miles",
+          "id": "a538cdb60a631000078a2c71efcc00f6",
+          "count": 1
+        },
+        {
+          "descriptor": "Any Distance",
+          "id": "a538cdb60a631000078a2c74f73b00f7",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "userAuthenticated": false
+}

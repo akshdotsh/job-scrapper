@@ -232,9 +232,7 @@ function requireOrigin(f: JobFilters): SQL {
 /** The extra WHERE condition that narrows the search to one group node. */
 function groupPredicate(ref: GroupRef, f: JobFilters): SQL {
   if (ref.group === 'skill') {
-    return ref.key === ''
-      ? sql`cardinality(j.tech_tags) = 0`
-      : sql`${ref.key} = any(j.tech_tags)`;
+    return ref.key === '' ? sql`cardinality(j.tech_tags) = 0` : sql`${ref.key} = any(j.tech_tags)`;
   }
   if (ref.group === 'salary') {
     const bands = salaryBands(f.currency);
@@ -280,7 +278,8 @@ function level(
     parent,
     children,
     total,
-    more: remaining > 0 && children.length > 0 ? moreNode(parent, shown, remaining, one, many) : null,
+    more:
+      remaining > 0 && children.length > 0 ? moreNode(parent, shown, remaining, one, many) : null,
   };
 }
 

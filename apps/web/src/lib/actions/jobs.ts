@@ -7,11 +7,7 @@ import { filtersToParams, getCity, getDb, parseJobFilters } from '@branchroles/d
 import { requireSession } from '../auth';
 import { searchName } from '../filters';
 import { toggleSavedJob } from '../queries/job';
-import {
-  createSavedSearch,
-  deleteSavedSearch,
-  setSavedSearchChannel,
-} from '../queries/site';
+import { createSavedSearch, deleteSavedSearch, setSavedSearchChannel } from '../queries/site';
 
 const publicIdSchema = z.string().regex(/^[A-Za-z0-9_]{4,40}$/);
 const idSchema = z.coerce.number().int().positive();

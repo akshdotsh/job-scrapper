@@ -25,7 +25,8 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: 'BranchRoles', template: '%s · BranchRoles' },
-  description: 'Jobs collected from company careers pages, with free links to the original posting.',
+  description:
+    'Jobs collected from company careers pages, with free links to the original posting.',
   // A private tool: keep it out of search engines.
   robots: { index: false, follow: false },
 };

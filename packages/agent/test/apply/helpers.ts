@@ -3,10 +3,22 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
-import { applications, companies, jobs, profile, sources, type Application, type Db } from '@branchroles/db';
+import {
+  applications,
+  companies,
+  jobs,
+  profile,
+  sources,
+  type Application,
+  type Db,
+} from '@branchroles/db';
 import type { ClaudeClient, StructuredRequest } from '../../src/claude-types';
 import { profileDataSchema, type ProfileData } from '../../src/profile';
-import { createFakeFormPage, createFakeOpener, type FakePageOptions } from '../../src/apply/testing';
+import {
+  createFakeFormPage,
+  createFakeOpener,
+  type FakePageOptions,
+} from '../../src/apply/testing';
 import type { ApplyDeps } from '../../src/apply/types';
 
 export const URLS = {
@@ -63,7 +75,8 @@ export const BASE_PROFILE: ProfileData = profileDataSchema.parse({
     projects: [
       {
         name: 'Ledger service',
-        summary: 'Rebuilt the payments ledger and cut reconciliation time from 4 hours to 12 minutes.',
+        summary:
+          'Rebuilt the payments ledger and cut reconciliation time from 4 hours to 12 minutes.',
       },
     ],
     links: {
@@ -115,7 +128,8 @@ export function profileOnlyReply(question: string): Reply {
   }
   if (/project you are proud of|something you built/i.test(question)) {
     return {
-      answer: 'I rebuilt the payments ledger and cut reconciliation time from 4 hours to 12 minutes.',
+      answer:
+        'I rebuilt the payments ledger and cut reconciliation time from 4 hours to 12 minutes.',
       needsHuman: false,
       basis: 'projects: Ledger service',
     };

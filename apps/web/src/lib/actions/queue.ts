@@ -3,18 +3,20 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { recordHumanAnswer } from '@branchroles/agent/apply';
 import { getDb } from '@branchroles/db';
 import { requireSession } from '../auth';
 import {
   PIPELINE_MOVES,
-  answerQuestion,
   approveEmail,
   approveForm,
+  getWaitingQuestion,
   moveApplication,
   saveDraft,
   setManualContact,
   skipApplication,
 } from '../queries/queue';
+import { getProfile } from '../queries/profile';
 
 const idSchema = z.coerce.number().int().positive();
 
@@ -106,6 +108,12 @@ export async function setContactAction(formData: FormData): Promise<void> {
 
 const answerSchema = z.object({ id: idSchema, answer: z.string().trim().min(1).max(5000) });
 
+/**
+ * Saves the owner's answer to the question an application is waiting on. The saving itself is
+ * the agent package's recordHumanAnswer(): the answer joins the profile's extraFacts, goes into
+ * form_answers, the question is cleared and the application returns to the queue. The question
+ * is read from the database and handed over exactly as stored.
+ */
 export async function answerAction(formData: FormData): Promise<void> {
   await requireSession();
   const parsed = answerSchema.safeParse({
@@ -113,14 +121,20 @@ export async function answerAction(formData: FormData): Promise<void> {
     answer: formData.get('answer'),
   });
   if (!parsed.success) done('answer_invalid', idSchema.safeParse(formData.get('id')).data);
-  const result = await answerQuestion(getDb(), parsed.data.id, parsed.data.answer);
+  const db = getDb();
+  const waiting = await getWaitingQuestion(db, parsed.data.id);
+  if (!waiting || waiting.status !== 'needs_input' || !waiting.question) {
+    done('not_found', parsed.data.id);
+  }
+  // The answer is kept in the profile, so there has to be one.
+  if (!(await getProfile(db))) done('answer_needs_profile', parsed.data.id);
+  try {
+    await recordHumanAnswer(db, parsed.data.id, waiting.question, parsed.data.answer);
+  } catch {
+    done('answer_failed', parsed.data.id);
+  }
   revalidatePath('/profile');
-  const notice = {
-    ok: 'answer_saved',
-    ok_no_profile: 'answer_saved_no_profile',
-    not_found: 'not_found',
-  };
-  done(notice[result], parsed.data.id);
+  done('answer_saved', parsed.data.id);
 }
 
 const moveSchema = z.object({ id: idSchema, status: z.enum(PIPELINE_MOVES) });

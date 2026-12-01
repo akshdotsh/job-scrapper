@@ -40,7 +40,9 @@ export function encodeHeaderText(text: string): string {
     chunk += char;
   }
   if (chunk) words.push(chunk);
-  return words.map((w) => `=?UTF-8?B?${Buffer.from(w, 'utf8').toString('base64')}?=`).join(`${CRLF} `);
+  return words
+    .map((w) => `=?UTF-8?B?${Buffer.from(w, 'utf8').toString('base64')}?=`)
+    .join(`${CRLF} `);
 }
 
 function wrap76(base64: string): string {
@@ -52,7 +54,12 @@ function textPart(body: string): string[] {
   const lines = normalised.split(CRLF);
   const sevenBit = lines.every((line) => line.length <= 990 && /^[\t\x20-\x7e]*$/.test(line));
   return sevenBit
-    ? ['Content-Type: text/plain; charset="UTF-8"', 'Content-Transfer-Encoding: 7bit', '', normalised]
+    ? [
+        'Content-Type: text/plain; charset="UTF-8"',
+        'Content-Transfer-Encoding: 7bit',
+        '',
+        normalised,
+      ]
     : [
         'Content-Type: text/plain; charset="UTF-8"',
         'Content-Transfer-Encoding: base64',

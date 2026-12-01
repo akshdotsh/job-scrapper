@@ -40,27 +40,45 @@ describe('passesTargetRules', () => {
   it('matches role keywords against the title, in any word order; an empty list means any', () => {
     const rules = targets({ roles: ['backend engineer', 'data engineer'] });
     expect(passesTargetRules(job(), company, rules, me)).toBe(true);
-    expect(passesTargetRules(job({ title: 'Software Engineer, Backend' }), company, rules, me)).toBe(true);
+    expect(
+      passesTargetRules(job({ title: 'Software Engineer, Backend' }), company, rules, me),
+    ).toBe(true);
     expect(failedTargetRule(job({ title: 'Account Executive' }), company, rules, me)).toBe('role');
     // Whole words: "engineer" is not "engineering".
-    expect(failedTargetRule(job({ title: 'Backend Engineering Manager' }), company, rules, me)).toBe('role');
-    expect(passesTargetRules(job({ title: 'Account Executive' }), company, targets(), me)).toBe(true);
+    expect(
+      failedTargetRule(job({ title: 'Backend Engineering Manager' }), company, rules, me),
+    ).toBe('role');
+    expect(passesTargetRules(job({ title: 'Account Executive' }), company, targets(), me)).toBe(
+      true,
+    );
   });
 
   it('skips avoided companies by name or by slug', () => {
-    expect(failedTargetRule(job(), company, targets({ avoidCompanies: ['acme corp'] }), me)).toBe('avoid_company');
-    expect(failedTargetRule(job(), company, targets({ avoidCompanies: ['ACME-CORP'] }), me)).toBe('avoid_company');
-    expect(passesTargetRules(job(), company, targets({ avoidCompanies: ['Globex'] }), me)).toBe(true);
+    expect(failedTargetRule(job(), company, targets({ avoidCompanies: ['acme corp'] }), me)).toBe(
+      'avoid_company',
+    );
+    expect(failedTargetRule(job(), company, targets({ avoidCompanies: ['ACME-CORP'] }), me)).toBe(
+      'avoid_company',
+    );
+    expect(passesTargetRules(job(), company, targets({ avoidCompanies: ['Globex'] }), me)).toBe(
+      true,
+    );
   });
 
   it('compares salary across currencies and lets unstated salaries through', () => {
     const rules = targets({ minSalary: 3_000_000, salaryCurrency: 'INR' }); // about 36,000 USD
     expect(passesTargetRules(job(), company, rules, me)).toBe(true);
-    const usd = (max: number) => job({ salaryMin: max - 5000, salaryMax: max, salaryCurrency: 'USD', salaryPeriod: 'year' });
+    const usd = (max: number) =>
+      job({ salaryMin: max - 5000, salaryMax: max, salaryCurrency: 'USD', salaryPeriod: 'year' });
     expect(passesTargetRules(usd(60_000), company, rules, me)).toBe(true);
     expect(failedTargetRule(usd(20_000), company, rules, me)).toBe('salary');
     // A monthly figure is annualised before comparing.
-    const monthly = job({ salaryMin: 400_000, salaryMax: null, salaryCurrency: 'INR', salaryPeriod: 'month' });
+    const monthly = job({
+      salaryMin: 400_000,
+      salaryMax: null,
+      salaryCurrency: 'INR',
+      salaryPeriod: 'month',
+    });
     expect(passesTargetRules(monthly, company, rules, me)).toBe(true);
     // An unknown currency cannot be compared, so it passes.
     const odd = job({ salaryMax: 10, salaryCurrency: 'XXX', salaryPeriod: 'year' });
@@ -137,7 +155,8 @@ describe('with a database', () => {
   });
 
   describe('runScoring', () => {
-    const scorer = (score: number) => fakeClaudeClient(() => ({ score, reasons: ['r'], missing: ['m'] }));
+    const scorer = (score: number) =>
+      fakeClaudeClient(() => ({ score, reasons: ['r'], missing: ['m'] }));
 
     it('queues scores of 70 or more only, with the reasons', async () => {
       await seedProfile(t);
@@ -145,7 +164,11 @@ describe('with a database', () => {
       const strong = await seedJob(t, acme, { title: 'Backend Engineer' });
       const edge = await seedJob(t, acme, { title: 'Platform Engineer' });
       const weak = await seedJob(t, acme, { title: 'Sales Engineer' });
-      const byTitle: Record<string, number> = { 'Backend Engineer': 91, 'Platform Engineer': 70, 'Sales Engineer': 69 };
+      const byTitle: Record<string, number> = {
+        'Backend Engineer': 91,
+        'Platform Engineer': 70,
+        'Sales Engineer': 69,
+      };
       const claude = fakeClaudeClient((req) => {
         const title = /Title: (.+)/.exec(req.user)?.[1] ?? '';
         return { score: byTitle[title] ?? 0, reasons: ['matches TypeScript'], missing: ['Kafka'] };
@@ -187,7 +210,10 @@ describe('with a database', () => {
       // A changed profile gives a new cache key, so the job is scored again.
       await saveProfile(
         t.db,
-        { ...PROFILE, profile: { ...PROFILE.profile, skills: [...PROFILE.profile.skills, 'Kafka'] } },
+        {
+          ...PROFILE,
+          profile: { ...PROFILE.profile, skills: [...PROFILE.profile.skills, 'Kafka'] },
+        },
         '/nonexistent/resume.pdf',
       );
       const high = scorer(88);
@@ -215,7 +241,10 @@ describe('with a database', () => {
     });
 
     it('applies the target rules before spending a model call', async () => {
-      await seedProfile(t, { ...PROFILE, targets: targetRulesSchema.parse({ roles: ['backend'] }) });
+      await seedProfile(t, {
+        ...PROFILE,
+        targets: targetRulesSchema.parse({ roles: ['backend'] }),
+      });
       const acme = await seedCompany(t);
       await seedJob(t, acme, { title: 'Backend Engineer' });
       await seedJob(t, acme, { title: 'Recruiter' });

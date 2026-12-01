@@ -4,14 +4,14 @@ import path from 'node:path';
 
 /** The monorepo root: the nearest parent directory holding pnpm-workspace.yaml. */
 export function repoRoot(start: string = process.cwd()): string {
-  let dir = path.resolve(start);
+  let dir = path.resolve(/* turbopackIgnore: true */ start);
   for (let i = 0; i < 8; i += 1) {
-    if (existsSync(path.join(dir, 'pnpm-workspace.yaml'))) return dir;
+    if (existsSync(/* turbopackIgnore: true */ path.join(dir, 'pnpm-workspace.yaml'))) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) break;
     dir = parent;
   }
-  return path.resolve(start);
+  return path.resolve(/* turbopackIgnore: true */ start);
 }
 
 /** DATA_DIR (default ./data), resolved from the repo root so the site and worker agree. */
@@ -46,26 +46,38 @@ function isInside(dir: string, file: string): boolean {
   return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
 }
 
+export interface ScreenshotDirs {
+  screenshots: string;
+  data: string;
+  root: string;
+}
+
 /**
- * Turns the path stored on an application into a file inside the screenshots directory, or
- * null. A stored path may be absolute, or relative to the screenshots dir, the data dir or the
- * repo root; anything that lands outside the screenshots directory is refused.
+ * Every place the path stored on an application could mean, limited to files inside the
+ * screenshots directory. The worker runs from the repo root and stores the path as it built it
+ * from DATA_DIR ("./data/screenshots/application-7.png" or an absolute path), so a relative path
+ * is read from the repo root first, then from the data dir, then from the screenshots dir.
+ * Anything that lands outside the screenshots directory is dropped.
  */
-export function resolveScreenshotPath(
-  stored: string,
-  dirs: { screenshots: string; data: string; root: string },
-): string | null {
-  if (!stored || stored.includes('\0')) return null;
-  if (!imageContentType(stored)) return null;
+export function screenshotCandidates(stored: string, dirs: ScreenshotDirs): string[] {
+  if (!stored || stored.includes(String.fromCharCode(0))) return [];
+  if (!imageContentType(stored)) return [];
+  // The worker never writes ".." into a path; one that has it is not worth interpreting.
+  if (stored.split(/[\\/]+/).includes('..')) return [];
   const screenshots = path.resolve(dirs.screenshots);
   const candidates = path.isAbsolute(stored)
     ? [path.resolve(stored)]
     : [
-        path.resolve(screenshots, stored),
-        path.resolve(dirs.data, stored),
         path.resolve(dirs.root, stored),
+        path.resolve(dirs.data, stored),
+        path.resolve(screenshots, stored),
       ];
-  return candidates.find((candidate) => isInside(screenshots, candidate)) ?? null;
+  return [...new Set(candidates.filter((candidate) => isInside(screenshots, candidate)))];
+}
+
+/** The first candidate, or null when the stored path cannot be a file in the screenshots dir. */
+export function resolveScreenshotPath(stored: string, dirs: ScreenshotDirs): string | null {
+  return screenshotCandidates(stored, dirs)[0] ?? null;
 }
 
 export { isInside as isPathInside };

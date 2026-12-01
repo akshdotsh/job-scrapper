@@ -87,7 +87,8 @@ describe('buildMessageParams', () => {
     expect(params.output_config?.format?.type).toBe('json_schema');
     expect(params.output_config?.format?.schema).toMatchObject({ type: 'object' });
     expect(params.output_config?.effort).toBe('low');
-    for (const key of ['temperature', 'top_p', 'top_k', 'thinking']) expect(params).not.toHaveProperty(key);
+    for (const key of ['temperature', 'top_p', 'top_k', 'thinking'])
+      expect(params).not.toHaveProperty(key);
     // No assistant prefill: the only message is the user turn.
     expect(params.messages.map((m) => m.role)).toEqual(['user']);
   });
@@ -117,7 +118,10 @@ describe('createClaudeClient', () => {
 
   it('returns the validated answer', async () => {
     const { api } = stubApi(message({}));
-    expect(await createClaudeClient({}, { api }).structured(request)).toEqual({ score: 82, reasons: ['fits'] });
+    expect(await createClaudeClient({}, { api }).structured(request)).toEqual({
+      score: 82,
+      reasons: ['fits'],
+    });
   });
 
   it('throws ClaudeRefusalError on a refusal, before reading the text', async () => {
@@ -137,7 +141,10 @@ describe('createClaudeClient', () => {
 
   it('throws a clear error when the answer was cut off at max_tokens', async () => {
     const { api } = stubApi(
-      message({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '{"score":8', citations: null }] }),
+      message({
+        stop_reason: 'max_tokens',
+        content: [{ type: 'text', text: '{"score":8', citations: null }],
+      }),
     );
     await expect(createClaudeClient({}, { api }).structured(request)).rejects.toThrow(/max_tokens/);
   });
@@ -146,11 +153,18 @@ describe('createClaudeClient', () => {
     const { api } = stubApi(
       message({ content: [{ type: 'text', text: '{"score":140,"reasons":[]}', citations: null }] }),
     );
-    await expect(createClaudeClient({}, { api }).structured(request)).rejects.toBeInstanceOf(ClaudeRequestError);
+    await expect(createClaudeClient({}, { api }).structured(request)).rejects.toBeInstanceOf(
+      ClaudeRequestError,
+    );
   });
 
   it('maps SDK errors by class and marks rate limits retryable', async () => {
-    const rateLimited = Anthropic.APIError.generate(429, { error: { message: 'slow down' } }, 'slow down', new Headers());
+    const rateLimited = Anthropic.APIError.generate(
+      429,
+      { error: { message: 'slow down' } },
+      'slow down',
+      new Headers(),
+    );
     expect(rateLimited).toBeInstanceOf(Anthropic.RateLimitError);
     const error = await createClaudeClient({}, { api: stubApi(rateLimited).api })
       .structured(request)
@@ -158,7 +172,12 @@ describe('createClaudeClient', () => {
     expect(error).toBeInstanceOf(ClaudeRequestError);
     expect(error).toMatchObject({ status: 429, retryable: true });
 
-    const unauthorised = Anthropic.APIError.generate(401, { error: { message: 'bad key' } }, 'bad key', new Headers());
+    const unauthorised = Anthropic.APIError.generate(
+      401,
+      { error: { message: 'bad key' } },
+      'bad key',
+      new Headers(),
+    );
     const authError = await createClaudeClient({}, { api: stubApi(unauthorised).api })
       .structured(request)
       .catch((e: unknown) => e);

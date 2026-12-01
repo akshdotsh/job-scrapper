@@ -77,6 +77,7 @@ export const companies = pgTable('companies', {
   optOut: boolean('opt_out').notNull().default(false),
   redetectAt: ts('redetect_at'),
   detectCheckedAt: ts('detect_checked_at'),
+  hiringHint: boolean('hiring_hint').notNull().default(false),
 });
 
 export const sources = pgTable('sources', {

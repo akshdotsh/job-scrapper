@@ -31,7 +31,8 @@ export interface AnswerContext extends QuestionContext {
   resumePath: string;
 }
 
-const CURRENT_COMPANY = /^current (company|employer|organi[sz]ation)( name)?$|^(company|employer)( name)?$/;
+const CURRENT_COMPANY =
+  /^current (company|employer|organi[sz]ation)( name)?$|^(company|employer)( name)?$/;
 const NOT_A_PLACE = /^(remote|anywhere|hybrid|worldwide|global)\b/i;
 
 const norm = (text: string): string =>
@@ -120,8 +121,9 @@ function standardValue(kind: StandardKind, context: AnswerContext): string {
     case 'currentCompany':
       // The profile has no employer field: reuse what the owner answered before.
       return (
-        profile.extraFacts.findLast((fact) => CURRENT_COMPANY.test(normaliseQuestion(fact.question)))
-          ?.answer ?? ''
+        profile.extraFacts.findLast((fact) =>
+          CURRENT_COMPANY.test(normaliseQuestion(fact.question)),
+        )?.answer ?? ''
       );
     case 'location':
       return profile.locations.find((place) => !NOT_A_PLACE.test(place.trim())) ?? '';
@@ -191,7 +193,9 @@ export async function decideField(context: AnswerContext, field: FormField): Pro
     case 'standard': {
       if (fieldClass.standard === 'resume') {
         if (field.type !== 'file') return askOrBlank(field);
-        return context.resumePath ? { action: 'set', value: context.resumePath } : askOrBlank(field);
+        return context.resumePath
+          ? { action: 'set', value: context.resumePath }
+          : askOrBlank(field);
       }
       if (fieldClass.standard === 'optionalExtra') {
         return field.required ? decideCustom(context, field) : { action: 'blank' };
@@ -249,7 +253,9 @@ export function formatPendingQuestions(pending: PendingQuestion[]): string {
   if (!first) return '';
   const options = first.options.length > 0 ? ` [options: ${first.options.join(' | ')}]` : '';
   const waiting =
-    rest.length > 0 ? ` (+${rest.length} more question${rest.length === 1 ? '' : 's'} waiting)` : '';
+    rest.length > 0
+      ? ` (+${rest.length} more question${rest.length === 1 ? '' : 's'} waiting)`
+      : '';
   return `${first.question}${options}${waiting}`;
 }
 

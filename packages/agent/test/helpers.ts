@@ -30,7 +30,9 @@ export const PROFILE: ProfileData = profileDataSchema.parse({
     email: 'asha@owner.test',
     yearsOfExperience: 4,
     skills: ['TypeScript', 'PostgreSQL', 'Node.js'],
-    projects: [{ name: 'Ledger sync', summary: 'Cut nightly sync time from 4 hours to 20 minutes.' }],
+    projects: [
+      { name: 'Ledger sync', summary: 'Cut nightly sync time from 4 hours to 20 minutes.' },
+    ],
     locations: ['Bengaluru', 'Remote'],
     country: 'IN',
   },
@@ -53,13 +55,23 @@ export async function seedCompany(t: TestDb, values: Partial<NewCompany> = {}): 
   const slug = values.slug ?? `acme-${unique()}`;
   const [row] = await t.db
     .insert(companies)
-    .values({ name: 'Acme', slug, domain: `${slug}.test`, website: `https://${slug}.test`, ...values })
+    .values({
+      name: 'Acme',
+      slug,
+      domain: `${slug}.test`,
+      website: `https://${slug}.test`,
+      ...values,
+    })
     .returning();
   if (!row) throw new Error('company not inserted');
   return row;
 }
 
-export async function seedJob(t: TestDb, company: Company, values: Partial<NewJob> = {}): Promise<Job> {
+export async function seedJob(
+  t: TestDb,
+  company: Company,
+  values: Partial<NewJob> = {},
+): Promise<Job> {
   const [source] = await t.db
     .insert(sources)
     .values({ companyId: company.id, kind: 'ats', provider: 'greenhouse', slug: `s-${unique()}` })
@@ -120,7 +132,9 @@ export async function seedApproved(
 ): Promise<{ company: Company; job: Job; contact: Contact; application: Application }> {
   const company = options.company ?? (await seedCompany(t));
   const job = await seedJob(t, company, options.job);
-  const contact = await seedContact(t, company, { email: options.email ?? `jobs-${unique()}@${company.slug}.test` });
+  const contact = await seedContact(t, company, {
+    email: options.email ?? `jobs-${unique()}@${company.slug}.test`,
+  });
   const application = await seedApplication(t, job, {
     status: 'approved',
     emailApproved: true,

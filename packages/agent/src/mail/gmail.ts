@@ -50,7 +50,9 @@ export function defaultConfigDir(
 }
 
 /** The monorepo root (the folder holding pnpm-workspace.yaml), found from this file. */
-export function findRepoRoot(start: string = path.dirname(fileURLToPath(import.meta.url))): string | null {
+export function findRepoRoot(
+  start: string = path.dirname(fileURLToPath(import.meta.url)),
+): string | null {
   let dir = path.resolve(start);
   for (;;) {
     if (existsSync(path.join(dir, 'pnpm-workspace.yaml'))) return dir;
@@ -115,7 +117,10 @@ async function readClientSecrets(
       'The OAuth client file is not a "Desktop app" client: it has no "installed" section with client_id and client_secret.',
     );
   }
-  return { clientId: parsed.data.installed.client_id, clientSecret: parsed.data.installed.client_secret };
+  return {
+    clientId: parsed.data.installed.client_id,
+    clientSecret: parsed.data.installed.client_secret,
+  };
 }
 
 const tokenFile = z.looseObject({ refresh_token: z.string().min(1) });
@@ -195,16 +200,32 @@ async function loadGmailApi(options: GmailOptions): Promise<gmail_v1.Gmail> {
   return gmail({ version: 'v1', auth });
 }
 
-export async function createGmailProvider(options: GmailOptions = {}): Promise<MailProvider> {
+/**
+ * Returns at once and touches nothing until the first call: the OAuth client file and the
+ * token are read, and the Google libraries loaded, when a method is first used. A missing
+ * token therefore fails the first mailbox call, with a message saying how to create it.
+ */
+export function createGmailProvider(options: GmailOptions = {}): MailProvider {
   const env = options.env ?? process.env;
-  const from = options.from ?? env.MAIL_FROM?.trim() ?? undefined;
-  const api = options.api ?? (await loadGmailApi(options));
+  const from = options.from ?? (env.MAIL_FROM?.trim() || undefined);
   const userId = 'me';
   const labelIds = new Map<string, string>();
+
+  let loading: Promise<gmail_v1.Gmail> | undefined;
+  const gmailApi = (): Promise<gmail_v1.Gmail> => {
+    if (options.api) return Promise.resolve(options.api);
+    loading ??= loadGmailApi(options);
+    // A failed load (no token yet) is retried on the next call instead of being remembered.
+    loading.catch(() => {
+      loading = undefined;
+    });
+    return loading;
+  };
 
   async function labelId(name: string): Promise<string> {
     const known = labelIds.get(name);
     if (known) return known;
+    const api = await gmailApi();
     const list = await api.users.labels.list({ userId });
     for (const label of list.data.labels ?? []) {
       if (label.id && label.name) labelIds.set(label.name, label.id);
@@ -215,13 +236,17 @@ export async function createGmailProvider(options: GmailOptions = {}): Promise<M
       userId,
       requestBody: { name, labelListVisibility: 'labelShow', messageListVisibility: 'show' },
     });
-    if (!created.data.id) throw new Error(`Gmail did not return an id for the new label "${name}".`);
+    if (!created.data.id)
+      throw new Error(`Gmail did not return an id for the new label "${name}".`);
     labelIds.set(name, created.data.id);
     return created.data.id;
   }
 
   /** Message-ID and References of the last message, so a reply threads for every mail client. */
-  async function replyHeaders(threadId: string): Promise<{ inReplyTo?: string; references?: string }> {
+  async function replyHeaders(
+    threadId: string,
+  ): Promise<{ inReplyTo?: string; references?: string }> {
+    const api = await gmailApi();
     const thread = await api.users.threads.get({
       userId,
       id: threadId,
@@ -254,15 +279,20 @@ export async function createGmailProvider(options: GmailOptions = {}): Promise<M
         attachment,
         ...reply,
       });
+      const api = await gmailApi();
       const created = await api.users.drafts.create({
         userId,
         requestBody: { message: { raw, threadId: input.threadId } },
       });
       if (!created.data.id) throw new Error('Gmail did not return a draft id.');
-      return { draftId: created.data.id, threadId: created.data.message?.threadId ?? input.threadId };
+      return {
+        draftId: created.data.id,
+        threadId: created.data.message?.threadId ?? input.threadId,
+      };
     },
 
     async sendDraft(draftId: string) {
+      const api = await gmailApi();
       const sent = await api.users.drafts.send({ userId, requestBody: { id: draftId } });
       if (!sent.data.id || !sent.data.threadId) {
         throw new Error('Gmail did not return the sent message id and thread id.');
@@ -271,21 +301,23 @@ export async function createGmailProvider(options: GmailOptions = {}): Promise<M
     },
 
     async searchThreads(query: string): Promise<ThreadSummary[]> {
+      const api = await gmailApi();
       const list = await api.users.threads.list({ userId, q: query, maxResults: 25 });
-      return (list.data.threads ?? []).flatMap((t) => (t.id ? [{ id: t.id, snippet: t.snippet ?? '' }] : []));
+      return (list.data.threads ?? []).flatMap((t) =>
+        t.id ? [{ id: t.id, snippet: t.snippet ?? '' }] : [],
+      );
     },
 
     async getThread(id: string): Promise<Thread> {
+      const api = await gmailApi();
       const thread = await api.users.threads.get({ userId, id, format: 'full' });
       return { id, messages: (thread.data.messages ?? []).map(toMailMessage) };
     },
 
     async labelThread(id: string, label: string) {
-      await api.users.threads.modify({
-        userId,
-        id,
-        requestBody: { addLabelIds: [await labelId(label)] },
-      });
+      const addLabelIds = [await labelId(label)];
+      const api = await gmailApi();
+      await api.users.threads.modify({ userId, id, requestBody: { addLabelIds } });
     },
   };
 }
@@ -307,7 +339,9 @@ export interface GmailAuthOptions {
  * The OAuth desktop flow: prints a URL for the owner to open, receives the redirect on a
  * loopback port, exchanges the code (with PKCE) and saves the token outside the repo.
  */
-export async function runGmailAuthFlow(options: GmailAuthOptions = {}): Promise<{ tokenPath: string }> {
+export async function runGmailAuthFlow(
+  options: GmailAuthOptions = {},
+): Promise<{ tokenPath: string }> {
   const print = options.print ?? ((line: string) => console.error(line));
   const repoRoot = findRepoRoot();
   const tokenPath = resolveTokenPath(options, repoRoot);
@@ -345,10 +379,17 @@ export async function runGmailAuthFlow(options: GmailAuthOptions = {}): Promise<
         }
         const ok = Boolean(got) && url.searchParams.get('state') === state;
         res.writeHead(ok ? 200 : 400, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end(ok ? 'Gmail access granted. You can close this tab.' : 'Gmail access was not granted.');
+        res.end(
+          ok ? 'Gmail access granted. You can close this tab.' : 'Gmail access was not granted.',
+        );
         clearTimeout(timer);
         if (ok && got) resolve(got);
-        else reject(new Error(`Google did not grant access${failed ? ` (${failed})` : ' (state mismatch)'}.`));
+        else
+          reject(
+            new Error(
+              `Google did not grant access${failed ? ` (${failed})` : ' (state mismatch)'}.`,
+            ),
+          );
       });
 
       print('Open this URL in your browser and approve access for the mailbox you send from:');

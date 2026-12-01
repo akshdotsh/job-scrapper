@@ -26,7 +26,12 @@
         </div>
       </div>
 
-      <form id="application-form" method="POST" action="https://jobs.lever.co/acmepayments/11111111-2222-3333-4444-555555555555/apply" enctype="multipart/form-data">
+      <form
+        id="application-form"
+        method="POST"
+        action="https://jobs.lever.co/acmepayments/11111111-2222-3333-4444-555555555555/apply"
+        enctype="multipart/form-data"
+      >
         <div class="section application-form page-centered">
           <h4>Submit your application</h4>
           <ul>
@@ -34,34 +39,56 @@
               <label>
                 <div class="application-label">Resume/CV<span class="required">✱</span></div>
                 <div class="application-field">
-                  <a class="postings-btn template-btn-utility visible-resume-upload">ATTACH RESUME/CV</a>
-                  <input class="application-file-input invisible-resume-upload" type="file" name="resume" id="resume-upload-input" data-qa="input-resume" required />
+                  <a class="postings-btn template-btn-utility visible-resume-upload"
+                    >ATTACH RESUME/CV</a
+                  >
+                  <input
+                    class="application-file-input invisible-resume-upload"
+                    type="file"
+                    name="resume"
+                    id="resume-upload-input"
+                    data-qa="input-resume"
+                    required
+                  />
                 </div>
               </label>
             </li>
             <li class="application-question">
               <label>
                 <div class="application-label">Full name<span class="required">✱</span></div>
-                <div class="application-field"><input type="text" name="name" data-qa="name-input" required /></div>
+                <div class="application-field">
+                  <input type="text" name="name" data-qa="name-input" required />
+                </div>
               </label>
             </li>
             <li class="application-question">
               <label>
                 <div class="application-label">Email<span class="required">✱</span></div>
-                <div class="application-field"><input type="email" name="email" data-qa="email-input" required /></div>
+                <div class="application-field">
+                  <input type="email" name="email" data-qa="email-input" required />
+                </div>
               </label>
             </li>
             <li class="application-question">
               <label>
                 <div class="application-label">Phone<span class="required">✱</span></div>
-                <div class="application-field"><input type="text" name="phone" data-qa="phone-input" required /></div>
+                <div class="application-field">
+                  <input type="text" name="phone" data-qa="phone-input" required />
+                </div>
               </label>
             </li>
             <li class="application-question">
               <label>
                 <div class="application-label">Current location</div>
                 <div class="application-field">
-                  <input type="text" name="location" id="location-input" class="location-input" data-qa="location-input" autocomplete="off" />
+                  <input
+                    type="text"
+                    name="location"
+                    id="location-input"
+                    class="location-input"
+                    data-qa="location-input"
+                    autocomplete="off"
+                  />
                   <input type="hidden" name="selectedLocation" id="selected-location" />
                 </div>
               </label>
@@ -69,7 +96,9 @@
             <li class="application-question">
               <label>
                 <div class="application-label">Current company</div>
-                <div class="application-field"><input type="text" name="org" data-qa="org-input" /></div>
+                <div class="application-field">
+                  <input type="text" name="org" data-qa="org-input" />
+                </div>
               </label>
             </li>
           </ul>
@@ -101,19 +130,42 @@
 
         <div class="section application-form page-centered" data-qa="additional-cards">
           <h4 data-qa="card-name">Screening questions</h4>
-          <input type="hidden" name="cards[aaaa1111-bbbb-2222-cccc-333333333333][baseTemplate]" value="{}" />
+          <input
+            type="hidden"
+            name="cards[aaaa1111-bbbb-2222-cccc-333333333333][baseTemplate]"
+            value="{}"
+          />
           <ul>
             <li class="application-question custom-question">
               <div class="application-label full-width">
-                <div class="text">Will you now or in the future require visa sponsorship to work in India?<span class="required">✱</span></div>
+                <div class="text">
+                  Will you now or in the future require visa sponsorship to work in India?<span
+                    class="required"
+                    >✱</span
+                  >
+                </div>
               </div>
               <div class="application-field full-width required-field">
                 <ul data-qa="multiple-choice">
                   <li>
-                    <label><input type="radio" name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field0]" value="Yes" required /><span class="application-answer-alternative">Yes</span></label>
+                    <label
+                      ><input
+                        type="radio"
+                        name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field0]"
+                        value="Yes"
+                        required
+                      /><span class="application-answer-alternative">Yes</span></label
+                    >
                   </li>
                   <li>
-                    <label><input type="radio" name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field0]" value="No" required /><span class="application-answer-alternative">No</span></label>
+                    <label
+                      ><input
+                        type="radio"
+                        name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field0]"
+                        value="No"
+                        required
+                      /><span class="application-answer-alternative">No</span></label
+                    >
                   </li>
                 </ul>
               </div>
@@ -123,15 +175,26 @@
                 <div class="text">What is your notice period?<span class="required">✱</span></div>
               </div>
               <div class="application-field full-width required-field">
-                <input type="text" class="card-field-input" name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field1]" required />
+                <input
+                  type="text"
+                  class="card-field-input"
+                  name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field1]"
+                  required
+                />
               </div>
             </li>
             <li class="application-question custom-question">
               <div class="application-label full-width">
-                <div class="text">Describe a project you are proud of.<span class="required">✱</span></div>
+                <div class="text">
+                  Describe a project you are proud of.<span class="required">✱</span>
+                </div>
               </div>
               <div class="application-field full-width required-field">
-                <textarea class="card-field-input" name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field2]" required></textarea>
+                <textarea
+                  class="card-field-input"
+                  name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field2]"
+                  required
+                ></textarea>
               </div>
             </li>
             <li class="application-question custom-question">
@@ -139,7 +202,11 @@
                 <div class="text">What is your current salary?</div>
               </div>
               <div class="application-field full-width">
-                <input type="text" class="card-field-input" name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field3]" />
+                <input
+                  type="text"
+                  class="card-field-input"
+                  name="cards[aaaa1111-bbbb-2222-cccc-333333333333][field3]"
+                />
               </div>
             </li>
           </ul>
@@ -148,12 +215,21 @@
         <div class="section application-form page-centered">
           <h4>Additional information</h4>
           <div class="application-additional">
-            <textarea name="comments" id="additional-information" placeholder="Add a cover letter or anything else you want to share."></textarea>
+            <textarea
+              name="comments"
+              id="additional-information"
+              placeholder="Add a cover letter or anything else you want to share."
+            ></textarea>
           </div>
         </div>
 
         <div class="section application-form page-centered">
-          <h4>Equal Employment Opportunity information <span class="eeo-light-text">(Completion is voluntary and will not subject you to adverse treatment)</span></h4>
+          <h4>
+            Equal Employment Opportunity information
+            <span class="eeo-light-text"
+              >(Completion is voluntary and will not subject you to adverse treatment)</span
+            >
+          </h4>
           <ul>
             <li class="application-question">
               <div class="application-dropdown">
@@ -169,8 +245,12 @@
               <div class="application-dropdown">
                 <select name="eeo[race]" aria-label="Race">
                   <option value="">Race</option>
-                  <option value="Asian (Not Hispanic or Latino)">Asian (Not Hispanic or Latino)</option>
-                  <option value="White (Not Hispanic or Latino)">White (Not Hispanic or Latino)</option>
+                  <option value="Asian (Not Hispanic or Latino)">
+                    Asian (Not Hispanic or Latino)
+                  </option>
+                  <option value="White (Not Hispanic or Latino)">
+                    White (Not Hispanic or Latino)
+                  </option>
                   <option value="Decline to self-identify">Decline to self-identify</option>
                 </select>
               </div>
@@ -183,7 +263,10 @@
             <li class="application-question">
               <label>
                 <input type="checkbox" name="consent[marketing]" value="true" />
-                <span class="application-answer-alternative">Yes, Acme Payments can contact me about future job opportunities for up to 2 years</span>
+                <span class="application-answer-alternative"
+                  >Yes, Acme Payments can contact me about future job opportunities for up to 2
+                  years</span
+                >
               </label>
             </li>
           </ul>
@@ -192,7 +275,14 @@
         <!--EXTRA-->
 
         <div class="section page-centered">
-          <button id="btn-submit" type="submit" class="postings-btn template-btn-submit" data-qa="btn-submit">Submit application</button>
+          <button
+            id="btn-submit"
+            type="submit"
+            class="postings-btn template-btn-submit"
+            data-qa="btn-submit"
+          >
+            Submit application
+          </button>
         </div>
       </form>
     </div>

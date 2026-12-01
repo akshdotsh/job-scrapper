@@ -35,7 +35,8 @@ const CAPTCHA_TEXT =
 
 const LOGIN_TEXT =
   /(sign|log) ?in to (apply|continue|your account)|please (sign|log) ?in|(sign|log) ?in (is )?required|create an account to (apply|continue)|you must be (signed|logged) in/i;
-const LOGIN_PATH = /^(login|log-in|log_in|signin|sign-in|sign_in|sso|saml2?|oauth2?|authorize|auth)$/i;
+const LOGIN_PATH =
+  /^(login|log-in|log_in|signin|sign-in|sign_in|sso|saml2?|oauth2?|authorize|auth)$/i;
 const LOGIN_HOST = /^(login|accounts?|auth|sso|id|signin)\./i;
 
 // First-person assertions with legal weight. Safe to look for in the whole page text.
@@ -79,7 +80,10 @@ export function legalDeclarationField(fields: FormField[]): FormField | null {
  * Checks the page for a CAPTCHA, a login wall or a legal declaration.
  * Called before filling and again before submitting.
  */
-export async function detectHardStop(page: FormPage, fields?: FormField[]): Promise<HardStop | null> {
+export async function detectHardStop(
+  page: FormPage,
+  fields?: FormField[],
+): Promise<HardStop | null> {
   const [url, text] = await Promise.all([page.url(), page.visibleText()]);
 
   if ((await page.count(CAPTCHA_SELECTOR)) > 0 || CAPTCHA_TEXT.test(text)) {

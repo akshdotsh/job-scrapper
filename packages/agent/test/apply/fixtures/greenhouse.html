@@ -28,38 +28,119 @@
           <h2 class="section-header font-primary">Apply for this job</h2>
           <p><span class="required">*</span> indicates a required field</p>
         </div>
-        <form id="application-form" class="application--form" method="post" enctype="multipart/form-data">
+        <form
+          id="application-form"
+          class="application--form"
+          method="post"
+          enctype="multipart/form-data"
+        >
           <div class="application--questions">
             <div class="text-input-wrapper">
-              <label id="first_name-label" for="first_name" class="label label">First Name<span aria-hidden="true">*</span></label>
-              <input id="first_name" name="first_name" class="input input__single-line" type="text" aria-required="true" aria-labelledby="first_name-label" autocomplete="given-name" maxlength="255" />
+              <label id="first_name-label" for="first_name" class="label label"
+                >First Name<span aria-hidden="true">*</span></label
+              >
+              <input
+                id="first_name"
+                name="first_name"
+                class="input input__single-line"
+                type="text"
+                aria-required="true"
+                aria-labelledby="first_name-label"
+                autocomplete="given-name"
+                maxlength="255"
+              />
             </div>
             <div class="text-input-wrapper">
-              <label id="last_name-label" for="last_name" class="label label">Last Name<span aria-hidden="true">*</span></label>
-              <input id="last_name" name="last_name" class="input input__single-line" type="text" aria-required="true" aria-labelledby="last_name-label" autocomplete="family-name" maxlength="255" />
+              <label id="last_name-label" for="last_name" class="label label"
+                >Last Name<span aria-hidden="true">*</span></label
+              >
+              <input
+                id="last_name"
+                name="last_name"
+                class="input input__single-line"
+                type="text"
+                aria-required="true"
+                aria-labelledby="last_name-label"
+                autocomplete="family-name"
+                maxlength="255"
+              />
             </div>
             <div class="text-input-wrapper">
-              <label id="preferred_name-label" for="preferred_name" class="label label">Preferred First Name</label>
-              <input id="preferred_name" name="preferred_name" class="input input__single-line" type="text" aria-labelledby="preferred_name-label" maxlength="255" />
+              <label id="preferred_name-label" for="preferred_name" class="label label"
+                >Preferred First Name</label
+              >
+              <input
+                id="preferred_name"
+                name="preferred_name"
+                class="input input__single-line"
+                type="text"
+                aria-labelledby="preferred_name-label"
+                maxlength="255"
+              />
             </div>
             <div class="text-input-wrapper">
-              <label id="email-label" for="email" class="label label">Email<span aria-hidden="true">*</span></label>
-              <input id="email" name="email" class="input input__single-line" type="text" aria-required="true" aria-labelledby="email-label" autocomplete="email" maxlength="255" />
+              <label id="email-label" for="email" class="label label"
+                >Email<span aria-hidden="true">*</span></label
+              >
+              <input
+                id="email"
+                name="email"
+                class="input input__single-line"
+                type="text"
+                aria-required="true"
+                aria-labelledby="email-label"
+                autocomplete="email"
+                maxlength="255"
+              />
             </div>
             <div class="text-input-wrapper">
-              <label id="phone-label" for="phone" class="label label">Phone<span aria-hidden="true">*</span></label>
-              <input id="phone" name="phone" class="input input__single-line" type="tel" aria-required="true" aria-labelledby="phone-label" autocomplete="tel" maxlength="255" />
+              <label id="phone-label" for="phone" class="label label"
+                >Phone<span aria-hidden="true">*</span></label
+              >
+              <input
+                id="phone"
+                name="phone"
+                class="input input__single-line"
+                type="tel"
+                aria-required="true"
+                aria-labelledby="phone-label"
+                autocomplete="tel"
+                maxlength="255"
+              />
             </div>
             <div class="select__container">
-              <label id="candidate-location-label" for="candidate-location" class="label select__label">Location (City)</label>
-              <input id="candidate-location" class="select__input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-haspopup="true" aria-labelledby="candidate-location-label" autocomplete="off" />
+              <label
+                id="candidate-location-label"
+                for="candidate-location"
+                class="label select__label"
+                >Location (City)</label
+              >
+              <input
+                id="candidate-location"
+                class="select__input"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-haspopup="true"
+                aria-labelledby="candidate-location-label"
+                autocomplete="off"
+              />
             </div>
 
             <div class="file-upload" role="group" aria-labelledby="upload-label-resume">
-              <div id="upload-label-resume" class="label upload-label">Resume/CV<span aria-hidden="true">*</span></div>
+              <div id="upload-label-resume" class="label upload-label">
+                Resume/CV<span aria-hidden="true">*</span>
+              </div>
               <div class="file-upload__wrapper">
                 <button type="button" class="btn btn--pill">Attach</button>
-                <input id="resume" name="resume" class="visually-hidden" type="file" accept=".pdf,.doc,.docx,.txt,.rtf" />
+                <input
+                  id="resume"
+                  name="resume"
+                  class="visually-hidden"
+                  type="file"
+                  accept=".pdf,.doc,.docx,.txt,.rtf"
+                />
               </div>
               <p class="file-upload__filetypes">Accepted file types: pdf, doc, docx, txt, rtf</p>
             </div>
@@ -67,47 +148,125 @@
               <div id="upload-label-cover_letter" class="label upload-label">Cover Letter</div>
               <div class="file-upload__wrapper">
                 <button type="button" class="btn btn--pill">Attach</button>
-                <input id="cover_letter" name="cover_letter" class="visually-hidden" type="file" accept=".pdf,.doc,.docx,.txt,.rtf" />
+                <input
+                  id="cover_letter"
+                  name="cover_letter"
+                  class="visually-hidden"
+                  type="file"
+                  accept=".pdf,.doc,.docx,.txt,.rtf"
+                />
               </div>
             </div>
 
             <div class="text-input-wrapper">
-              <label id="question_30001-label" for="question_30001" class="label label">LinkedIn Profile</label>
-              <input id="question_30001" name="question_30001" class="input input__single-line" type="text" aria-labelledby="question_30001-label" maxlength="255" />
+              <label id="question_30001-label" for="question_30001" class="label label"
+                >LinkedIn Profile</label
+              >
+              <input
+                id="question_30001"
+                name="question_30001"
+                class="input input__single-line"
+                type="text"
+                aria-labelledby="question_30001-label"
+                maxlength="255"
+              />
             </div>
             <div class="text-input-wrapper">
-              <label id="question_30002-label" for="question_30002" class="label label">GitHub URL</label>
-              <input id="question_30002" name="question_30002" class="input input__single-line" type="text" aria-labelledby="question_30002-label" maxlength="255" />
+              <label id="question_30002-label" for="question_30002" class="label label"
+                >GitHub URL</label
+              >
+              <input
+                id="question_30002"
+                name="question_30002"
+                class="input input__single-line"
+                type="text"
+                aria-labelledby="question_30002-label"
+                maxlength="255"
+              />
             </div>
             <div class="select">
-              <label id="question_30003-label" for="question_30003" class="label select__label">Are you legally authorized to work in India?<span aria-hidden="true">*</span></label>
-              <select id="question_30003" name="question_30003" aria-required="true" aria-labelledby="question_30003-label">
+              <label id="question_30003-label" for="question_30003" class="label select__label"
+                >Are you legally authorized to work in India?<span aria-hidden="true"
+                  >*</span
+                ></label
+              >
+              <select
+                id="question_30003"
+                name="question_30003"
+                aria-required="true"
+                aria-labelledby="question_30003-label"
+              >
                 <option value="">Select...</option>
                 <option value="1">Yes</option>
                 <option value="0">No</option>
               </select>
             </div>
             <div class="text-input-wrapper">
-              <label id="question_30004-label" for="question_30004" class="label label">What are your salary expectations?<span aria-hidden="true">*</span></label>
-              <input id="question_30004" name="question_30004" class="input input__single-line" type="text" aria-required="true" aria-labelledby="question_30004-label" maxlength="255" />
+              <label id="question_30004-label" for="question_30004" class="label label"
+                >What are your salary expectations?<span aria-hidden="true">*</span></label
+              >
+              <input
+                id="question_30004"
+                name="question_30004"
+                class="input input__single-line"
+                type="text"
+                aria-required="true"
+                aria-labelledby="question_30004-label"
+                maxlength="255"
+              />
             </div>
             <div class="text-input-wrapper">
-              <label id="question_30005-label" for="question_30005" class="label label">How many years of professional experience do you have?<span aria-hidden="true">*</span></label>
-              <input id="question_30005" name="question_30005" class="input input__single-line" type="text" aria-required="true" aria-labelledby="question_30005-label" maxlength="255" />
+              <label id="question_30005-label" for="question_30005" class="label label"
+                >How many years of professional experience do you have?<span aria-hidden="true"
+                  >*</span
+                ></label
+              >
+              <input
+                id="question_30005"
+                name="question_30005"
+                class="input input__single-line"
+                type="text"
+                aria-required="true"
+                aria-labelledby="question_30005-label"
+                maxlength="255"
+              />
             </div>
             <div class="text-input-wrapper">
-              <label id="question_30006-label" for="question_30006" class="label label">Which programming languages have you used in production?<span aria-hidden="true">*</span></label>
-              <textarea id="question_30006" name="question_30006" class="input input__multi-line" aria-required="true" aria-labelledby="question_30006-label" rows="4"></textarea>
+              <label id="question_30006-label" for="question_30006" class="label label"
+                >Which programming languages have you used in production?<span aria-hidden="true"
+                  >*</span
+                ></label
+              >
+              <textarea
+                id="question_30006"
+                name="question_30006"
+                class="input input__multi-line"
+                aria-required="true"
+                aria-labelledby="question_30006-label"
+                rows="4"
+              ></textarea>
             </div>
             <div class="text-input-wrapper">
-              <label id="question_30007-label" for="question_30007" class="label label">How did you hear about this job?</label>
-              <input id="question_30007" name="question_30007" class="input input__single-line" type="text" aria-labelledby="question_30007-label" maxlength="255" />
+              <label id="question_30007-label" for="question_30007" class="label label"
+                >How did you hear about this job?</label
+              >
+              <input
+                id="question_30007"
+                name="question_30007"
+                class="input input__single-line"
+                type="text"
+                aria-labelledby="question_30007-label"
+                maxlength="255"
+              />
             </div>
           </div>
 
           <div class="eeoc__container">
             <h3 class="section-header font-primary">Voluntary Self-Identification</h3>
-            <p>Completion of this section is entirely voluntary. Whatever your decision, it will not be considered in the hiring process.</p>
+            <p>
+              Completion of this section is entirely voluntary. Whatever your decision, it will not
+              be considered in the hiring process.
+            </p>
             <div class="select">
               <label id="gender-label" for="gender" class="label select__label">Gender</label>
               <select id="gender" name="gender" aria-labelledby="gender-label">
@@ -118,20 +277,39 @@
               </select>
             </div>
             <div class="select">
-              <label id="veteran_status-label" for="veteran_status" class="label select__label">Veteran Status</label>
-              <select id="veteran_status" name="veteran_status" aria-labelledby="veteran_status-label">
+              <label id="veteran_status-label" for="veteran_status" class="label select__label"
+                >Veteran Status</label
+              >
+              <select
+                id="veteran_status"
+                name="veteran_status"
+                aria-labelledby="veteran_status-label"
+              >
                 <option value="">Select...</option>
                 <option value="1">I am not a protected veteran</option>
-                <option value="2">I identify as one or more of the classifications of a protected veteran</option>
+                <option value="2">
+                  I identify as one or more of the classifications of a protected veteran
+                </option>
                 <option value="3">I don't wish to answer</option>
               </select>
             </div>
             <div class="select">
-              <label id="disability_status-label" for="disability_status" class="label select__label">Disability Status</label>
-              <select id="disability_status" name="disability_status" aria-labelledby="disability_status-label">
+              <label
+                id="disability_status-label"
+                for="disability_status"
+                class="label select__label"
+                >Disability Status</label
+              >
+              <select
+                id="disability_status"
+                name="disability_status"
+                aria-labelledby="disability_status-label"
+              >
                 <option value="">Select...</option>
                 <option value="1">Yes, I have a disability, or have had one in the past</option>
-                <option value="2">No, I do not have a disability and have not had one in the past</option>
+                <option value="2">
+                  No, I do not have a disability and have not had one in the past
+                </option>
               </select>
             </div>
           </div>

@@ -18,7 +18,15 @@ const nextConfig: NextConfig = {
     '@branchroles/db',
     '@branchroles/normalizer',
   ],
-  serverExternalPackages: ['postgres', 'playwright'],
+  // postgres.js is plain JavaScript and is bundled; playwright (only reached through a dynamic
+  // import in the crawler) stays external, as Next does by default.
+  serverExternalPackages: ['playwright'],
+  turbopack: {
+    resolveAlias: {
+      // The db package's index also exports its CLI modules; see src/lib/db-runtime.ts.
+      '@branchroles/db': './src/lib/db-runtime.ts',
+    },
+  },
   poweredByHeader: false,
   experimental: {
     // The resume upload on /profile accepts PDFs up to 5 MB.

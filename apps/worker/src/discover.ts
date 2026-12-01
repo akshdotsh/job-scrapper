@@ -21,6 +21,7 @@ const ycCompany = z.object({
   website: z.string().nullable().optional(),
   batch: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
+  isHiring: z.boolean().nullable().optional(),
   one_liner: z.string().nullable().optional(),
   small_logo_thumb_url: z.string().nullable().optional(),
 });
@@ -64,12 +65,16 @@ export async function importYcCompanies(
       continue;
     }
     const [existing] = await db
-      .select({ id: companies.id, ycBatch: companies.ycBatch })
+      .select({ id: companies.id, ycBatch: companies.ycBatch, hiringHint: companies.hiringHint })
       .from(companies)
       .where(eq(companies.domain, domain));
     if (existing) {
-      if (existing.ycBatch !== batch) {
-        await db.update(companies).set({ ycBatch: batch }).where(eq(companies.id, existing.id));
+      const hiring = c.isHiring === true;
+      if (existing.ycBatch !== batch || existing.hiringHint !== hiring) {
+        await db
+          .update(companies)
+          .set({ ycBatch: batch, hiringHint: hiring })
+          .where(eq(companies.id, existing.id));
         result.updated += 1;
       }
       continue;
@@ -85,6 +90,7 @@ export async function importYcCompanies(
           domain,
           website: c.website ?? null,
           ycBatch: batch,
+          hiringHint: c.isHiring === true,
           description: c.one_liner ?? null,
           logoUrl: c.small_logo_thumb_url ?? null,
         })
@@ -116,7 +122,7 @@ export interface DiscoverDeps {
 
 /**
  * Detects an ATS for companies that have a website but no live source. Companies queued for
- * re-detection (their feed went 404 for 14 days) go first.
+ * re-detection (their feed went 404 for 14 days) go first, then companies flagged as hiring.
  */
 export async function discoverSources(
   deps: DiscoverDeps,
@@ -129,7 +135,7 @@ export async function discoverSources(
     where c.website is not null and c.opt_out = false
       and (c.detect_checked_at is null or c.redetect_at is not null)
       and not exists (select 1 from sources s where s.company_id = c.id and s.status <> 'dead')
-    order by (c.redetect_at is null), c.id
+    order by (c.redetect_at is null), c.hiring_hint desc, c.id
     limit ${options.limit ?? 200}`);
 
   const summary: DiscoverSummary = { checked: 0, found: 0, notFound: 0, byProvider: {}, notes: [] };

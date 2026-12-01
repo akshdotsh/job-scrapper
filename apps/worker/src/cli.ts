@@ -46,35 +46,51 @@ program
   .option('--source <id>', 'sync one source by id, due or not', int)
   .option('--limit <n>', 'at most this many sources', int)
   .option('--no-alerts', 'skip the alerts email and the open-jobs alarm')
-  .action(async (opts: { source?: number; limit?: number; alerts: boolean }) => {
-    await withContext(async (ctx) => {
-      const summary = await runSync(
-        { db: ctx.db, registry: ctx.registry, normalize: ctx.normalize, log: console.error },
-        { sourceId: opts.source, limit: opts.limit },
-      );
-      console.log(
-        `Synced ${summary.sources} sources: ${summary.ok} ok, ${summary.notFound} not found, ` +
-          `${summary.errors} errors. Jobs: ${summary.found} found, ${summary.added} new, ` +
-          `${summary.changed} changed, ${summary.closed} closed.`,
-      );
-      if (!opts.alerts) return;
-      const mailer = await createResendMailer();
-      const check = await checkOpenJobsDrop(ctx.db);
-      if (check.alarm) {
-        console.error(
-          `ALARM: open jobs dropped ${Math.round(check.drop * 100)}% in a day ` +
-            `(${check.openDayAgo} to ${check.openNow}). An adapter probably broke.`,
+  .option('--all', 'every live source, due or not')
+  .option('--force', 'rewrite jobs even when unchanged, e.g. after the normaliser rules change')
+  .action(
+    async (opts: {
+      source?: number;
+      limit?: number;
+      alerts: boolean;
+      all?: boolean;
+      force?: boolean;
+    }) => {
+      await withContext(async (ctx) => {
+        const summary = await runSync(
+          {
+            db: ctx.db,
+            registry: ctx.registry,
+            normalize: ctx.normalize,
+            log: console.error,
+            force: opts.force,
+          },
+          { sourceId: opts.source, limit: opts.limit, all: opts.all },
         );
-        await sendDropAlarm(check, mailer);
-      }
-      const alerts = await runAlerts(ctx.db, mailer);
-      console.log(
-        alerts.emailed
-          ? `Alerts: emailed ${alerts.matches} new matching jobs.`
-          : `Alerts: no email (${alerts.reason}).`,
-      );
-    });
-  });
+        console.log(
+          `Synced ${summary.sources} sources: ${summary.ok} ok, ${summary.notFound} not found, ` +
+            `${summary.errors} errors. Jobs: ${summary.found} found, ${summary.added} new, ` +
+            `${summary.changed} changed, ${summary.closed} closed.`,
+        );
+        if (!opts.alerts) return;
+        const mailer = await createResendMailer();
+        const check = await checkOpenJobsDrop(ctx.db);
+        if (check.alarm) {
+          console.error(
+            `ALARM: open jobs dropped ${Math.round(check.drop * 100)}% in a day ` +
+              `(${check.openDayAgo} to ${check.openNow}). An adapter probably broke.`,
+          );
+          await sendDropAlarm(check, mailer);
+        }
+        const alerts = await runAlerts(ctx.db, mailer);
+        console.log(
+          alerts.emailed
+            ? `Alerts: emailed ${alerts.matches} new matching jobs.`
+            : `Alerts: no email (${alerts.reason}).`,
+        );
+      });
+    },
+  );
 
 program
   .command('fetch <provider> <slugOrUrl>')

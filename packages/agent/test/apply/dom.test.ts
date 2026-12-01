@@ -13,7 +13,8 @@ function classes(platform: Platform, fields: FormField[]): Record<string, string
   return Object.fromEntries(
     fields.map((field) => {
       const c = classifyField(platform, field);
-      const detail = c.kind === 'standard' ? c.standard : c.kind === 'truthful' ? c.truthful : c.kind;
+      const detail =
+        c.kind === 'standard' ? c.standard : c.kind === 'truthful' ? c.truthful : c.kind;
       return [field.name, detail];
     }),
   );
@@ -28,8 +29,15 @@ describe('greenhouse fixture', () => {
     expect(named.preferred_name).toMatchObject({ label: 'Preferred First Name', required: false });
     expect(named.phone).toMatchObject({ label: 'Phone', type: 'tel', required: true });
     expect(named.resume).toMatchObject({ label: 'Resume/CV', type: 'file', required: true });
-    expect(named.cover_letter).toMatchObject({ label: 'Cover Letter', type: 'file', required: false });
-    expect(named['candidate-location']).toMatchObject({ label: 'Location (City)', type: 'combobox' });
+    expect(named.cover_letter).toMatchObject({
+      label: 'Cover Letter',
+      type: 'file',
+      required: false,
+    });
+    expect(named['candidate-location']).toMatchObject({
+      label: 'Location (City)',
+      type: 'combobox',
+    });
     expect(named.question_30006).toMatchObject({
       label: 'Which programming languages have you used in production?',
       type: 'textarea',
@@ -94,7 +102,10 @@ describe('lever fixture', () => {
     });
     expect(named[card(0)]?.options.map((o) => o.label)).toEqual(['Yes', 'No']);
     expect(named[card(1)]).toMatchObject({ label: 'What is your notice period?', required: true });
-    expect(named[card(3)]).toMatchObject({ label: 'What is your current salary?', required: false });
+    expect(named[card(3)]).toMatchObject({
+      label: 'What is your current salary?',
+      required: false,
+    });
   });
 
   it('skips hidden inputs', () => {
@@ -132,8 +143,16 @@ describe('ashby fixture', () => {
 
   it('reads a form that has no <form> element', () => {
     expect(named._systemfield_name).toMatchObject({ label: 'Name', required: true });
-    expect(named._systemfield_email).toMatchObject({ label: 'Email', type: 'email', required: true });
-    expect(named._systemfield_resume).toMatchObject({ label: 'Resume', type: 'file', required: true });
+    expect(named._systemfield_email).toMatchObject({
+      label: 'Email',
+      type: 'email',
+      required: true,
+    });
+    expect(named._systemfield_resume).toMatchObject({
+      label: 'Resume',
+      type: 'file',
+      required: true,
+    });
     expect(named[id(1)]).toMatchObject({ label: 'Phone', type: 'tel', required: false });
   });
 
@@ -250,7 +269,10 @@ describe('classifyField: sensitive questions never fall through to the model', (
     ['How many years of experience do you have with Kubernetes?', 'specificExperience'],
     ['How many years have you worked with Go?', 'specificExperience'],
   ])('%s -> %s', (label, expected) => {
-    expect(classifyField('greenhouse', field(label))).toEqual({ kind: 'truthful', truthful: expected });
+    expect(classifyField('greenhouse', field(label))).toEqual({
+      kind: 'truthful',
+      truthful: expected,
+    });
   });
 
   it.each([

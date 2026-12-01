@@ -118,8 +118,7 @@ const FRIENDLY: Record<string, string> = {
 };
 
 export type ProfileFormResult =
-  | { ok: true; data: ProfileData }
-  | { ok: false; errors: FieldErrors };
+  { ok: true; data: ProfileData } | { ok: false; errors: FieldErrors };
 
 /**
  * Validates the form with profileDataSchema. Answers saved from the queue (extraFacts) are not

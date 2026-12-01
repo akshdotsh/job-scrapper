@@ -60,8 +60,8 @@ export default function BotPage() {
               page.
             </li>
             <li>
-              It sends conditional requests, so a page that has not changed costs your server
-              almost nothing.
+              It sends conditional requests, so a page that has not changed costs your server almost
+              nothing.
             </li>
             <li>
               If your site answers 403 or 429, it stops and does not come back until the next day.

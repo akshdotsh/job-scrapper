@@ -133,7 +133,9 @@ export function MobileNav({ children }: { children: ReactNode }) {
                       href={item.href}
                       aria-current={isCurrent(pathname, item) ? 'page' : undefined}
                       className={`flex min-h-11 items-center rounded-lg px-2.5 text-base ${
-                        isCurrent(pathname, item) ? 'bg-accent-tint font-semibold text-accent-dark' : ''
+                        isCurrent(pathname, item)
+                          ? 'bg-accent-tint font-semibold text-accent-dark'
+                          : ''
                       }`}
                     >
                       {item.label}

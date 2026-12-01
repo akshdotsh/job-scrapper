@@ -21,7 +21,10 @@ describe('detectHardStop', () => {
     ['an invisible hCaptcha element', SNIPPETS.hcaptcha],
     ['a Turnstile iframe', SNIPPETS.turnstile],
     ['"verify you are human" text', SNIPPETS.humanText],
-    ['a reCAPTCHA response field', '<textarea name="g-recaptcha-response" style="display:none"></textarea>'],
+    [
+      'a reCAPTCHA response field',
+      '<textarea name="g-recaptcha-response" style="display:none"></textarea>',
+    ],
   ])('stops on %s', async (_what, snippet) => {
     const stop = await detectHardStop(pageWith(snippet));
     expect(stop?.kind).toBe('captcha');

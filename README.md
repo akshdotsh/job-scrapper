@@ -10,16 +10,16 @@ in [CLAUDE.md](CLAUDE.md). Before going live, work through [docs/LAUNCH.md](docs
 
 ## Layout
 
-| Path | What it is |
-| --- | --- |
-| `apps/web` | Next.js site: search, job and company pages, graph explorer, apply-agent dashboard |
-| `apps/worker` | CLI: sync, discover, alerts, score, draft, send, replies, apply |
-| `apps/mail-mcp` | MCP server `mail` over the Gmail API (drafts, approved sends, threads, labels) |
-| `packages/db` | Drizzle schema, SQL migrations, job search query, seed data |
-| `packages/adapters` | One file per source (ATS platforms and job boards), plus fixtures |
-| `packages/normalizer` | Raw job to common shape: location, remote scope, salary, category, tags |
-| `packages/crawler` | Polite fetcher, ATS detection, the custom careers-page ladder |
-| `packages/agent` | Claude client, scoring, contact finding, drafting, sending rules, form filling |
+| Path                  | What it is                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `apps/web`            | Next.js site: search, job and company pages, graph explorer, apply-agent dashboard |
+| `apps/worker`         | CLI: sync, discover, alerts, score, draft, send, replies, apply                    |
+| `apps/mail-mcp`       | MCP server `mail` over the Gmail API (drafts, approved sends, threads, labels)     |
+| `packages/db`         | Drizzle schema, SQL migrations, job search query, seed data                        |
+| `packages/adapters`   | One file per source (ATS platforms and job boards), plus fixtures                  |
+| `packages/normalizer` | Raw job to common shape: location, remote scope, salary, category, tags            |
+| `packages/crawler`    | Polite fetcher, ATS detection, the custom careers-page ladder                      |
+| `packages/agent`      | Claude client, scoring, contact finding, drafting, sending rules, form filling     |
 
 ## First run
 
@@ -37,21 +37,21 @@ pnpm dev                      # http://localhost:3000, log in with APP_PASSWORD
 
 ## Commands
 
-| Command | Does |
-| --- | --- |
-| `pnpm dev` / `build` / `test` / `lint` / `typecheck` | The usual |
-| `pnpm db:up` / `db:migrate` / `db:seed` | Local database |
-| `pnpm worker sync` | Fetch every source that is due, write the differences, send alerts |
-| `pnpm worker fetch <provider> <slug-or-url>` | Print one source's normalised jobs as JSON; writes nothing |
-| `pnpm worker discover` | Import the YC company list, then detect an ATS for companies with no source |
-| `pnpm worker geo:import` | Load all 34,000 GeoNames cities (the seed has 640) |
-| `pnpm worker alerts` | Email new jobs that match your saved searches |
-| `pnpm worker score` | Score new jobs against your profile; queue matches of 70 or more |
-| `pnpm worker draft` | Find a contact and draft an email for each queued application |
-| `pnpm worker send` | Send approved drafts within the cap, spacing and working-hours rules |
-| `pnpm worker replies` | Read replies and bounces; send the single follow-up |
-| `pnpm worker apply` | Fill application forms for review; submit the ones you approved |
-| `pnpm mail-mcp` | Run the `mail` MCP server (see `apps/mail-mcp/README.md`) |
+| Command                                              | Does                                                                        |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev` / `build` / `test` / `lint` / `typecheck` | The usual                                                                   |
+| `pnpm db:up` / `db:migrate` / `db:seed`              | Local database                                                              |
+| `pnpm worker sync`                                   | Fetch every source that is due, write the differences, send alerts          |
+| `pnpm worker fetch <provider> <slug-or-url>`         | Print one source's normalised jobs as JSON; writes nothing                  |
+| `pnpm worker discover`                               | Import the YC company list, then detect an ATS for companies with no source |
+| `pnpm worker geo:import`                             | Load all 34,000 GeoNames cities (the seed has 640)                          |
+| `pnpm worker alerts`                                 | Email new jobs that match your saved searches                               |
+| `pnpm worker score`                                  | Score new jobs against your profile; queue matches of 70 or more            |
+| `pnpm worker draft`                                  | Find a contact and draft an email for each queued application               |
+| `pnpm worker send`                                   | Send approved drafts within the cap, spacing and working-hours rules        |
+| `pnpm worker replies`                                | Read replies and bounces; send the single follow-up                         |
+| `pnpm worker apply`                                  | Fill application forms for review; submit the ones you approved             |
+| `pnpm mail-mcp`                                      | Run the `mail` MCP server (see `apps/mail-mcp/README.md`)                   |
 
 Tests need the local Postgres running (`pnpm db:up`): each test file creates its own
 database and drops it afterwards. Tests never touch the network; adapters are tested against

@@ -30,8 +30,13 @@ Rules:
  * those are answered by direct lookup in code, so the model has no reason to hold them.
  */
 export function profileForModel(profile: Candidate): string {
-  const { currentSalary: _c, expectedSalary: _e, noticePeriod: _n, workAuthorisation: _w, ...rest } =
-    profile;
+  const {
+    currentSalary: _c,
+    expectedSalary: _e,
+    noticePeriod: _n,
+    workAuthorisation: _w,
+    ...rest
+  } = profile;
   return JSON.stringify(rest, null, 2);
 }
 

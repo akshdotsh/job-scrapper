@@ -89,7 +89,10 @@ export async function suppress(
   email: string,
   reason: 'bounced' | 'asked_to_stop' | 'manual',
 ): Promise<void> {
-  await db.insert(suppression).values({ email: lower(email), reason }).onConflictDoNothing();
+  await db
+    .insert(suppression)
+    .values({ email: lower(email), reason })
+    .onConflictDoNothing();
 }
 
 /** Throws when the daily cap is reached or the gap since the last send is too short. */
@@ -171,7 +174,11 @@ export interface SendResult {
   threadId: string;
 }
 
-async function sendWithRules(db: Db, mail: MailProvider, request: SendRequest): Promise<SendResult> {
+async function sendWithRules(
+  db: Db,
+  mail: MailProvider,
+  request: SendRequest,
+): Promise<SendResult> {
   const { applicationId, kind, now, env } = request;
   return db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(${SEND_LOCK})`);
@@ -353,7 +360,10 @@ export async function sendFollowupDraft(
   return sendWithRules(db, mail, { applicationId, kind: 'followup', draftId, now, env });
 }
 
-export async function findApplicationByDraftId(db: Db, draftId: string): Promise<Application | null> {
+export async function findApplicationByDraftId(
+  db: Db,
+  draftId: string,
+): Promise<Application | null> {
   const [row] = await db.select().from(applications).where(eq(applications.gmailDraftId, draftId));
   return row ?? null;
 }
@@ -442,7 +452,11 @@ export async function runSending(
       break;
     } catch (error) {
       if (error instanceof SendRefused) {
-        summary.refusals.push({ applicationId: application.id, code: error.code, message: error.message });
+        summary.refusals.push({
+          applicationId: application.id,
+          code: error.code,
+          message: error.message,
+        });
         // The cap and the spacing hold for everyone. The time window depends on the
         // recipient's zone, so the next application may still be sendable.
         if (GLOBAL_REFUSALS.includes(error.code)) break;

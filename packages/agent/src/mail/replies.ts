@@ -46,7 +46,11 @@ export function isAutoReply(message: Pick<MailMessage, 'headers'>): boolean {
 export function unquoted(body: string): string {
   const lines: string[] = [];
   for (const line of body.split(/\r?\n/)) {
-    if (/^On .{0,200}wrote:\s*$/i.test(line.trim()) || /^-{2,}\s*Original Message\s*-{2,}/i.test(line.trim())) break;
+    if (
+      /^On .{0,200}wrote:\s*$/i.test(line.trim()) ||
+      /^-{2,}\s*Original Message\s*-{2,}/i.test(line.trim())
+    )
+      break;
     if (!line.trimStart().startsWith('>')) lines.push(line);
   }
   return lines.join('\n');
@@ -71,16 +75,25 @@ export interface RepliesSummary {
 export interface RepliesOptions {
   /** Writes the follow-up text. Without it, replies are processed but no follow-up is sent. */
   claude?: ClaudeClient;
+  /** The current time. Tests pass a fixed value. */
+  now?: Date;
   env?: Env;
   log?: Log;
 }
 
+/**
+ * Called as processReplies(db, mail, { claude }) by the worker, or with a fixed time as
+ * processReplies(db, mail, now, { claude }).
+ */
 export async function processReplies(
   db: Db,
   mail: MailProvider,
-  now: Date = new Date(),
-  options: RepliesOptions = {},
+  nowOrOptions: Date | RepliesOptions = {},
+  moreOptions: RepliesOptions = {},
 ): Promise<RepliesSummary> {
+  const options =
+    nowOrOptions instanceof Date ? { ...moreOptions, now: nowOrOptions } : nowOrOptions;
+  const now = options.now ?? new Date();
   const env = options.env ?? process.env;
   const log = options.log ?? defaultLog;
   const summary: RepliesSummary = {
@@ -94,7 +107,12 @@ export async function processReplies(
   };
 
   const emailed = await db
-    .select({ application: applications, contact: contacts, job: jobs, companyName: companies.name })
+    .select({
+      application: applications,
+      contact: contacts,
+      job: jobs,
+      companyName: companies.name,
+    })
     .from(applications)
     .innerJoin(jobs, eq(jobs.id, applications.jobId))
     .innerJoin(companies, eq(companies.id, jobs.companyId))
@@ -143,7 +161,8 @@ export async function processReplies(
       const zone = recipientTimeZone(job.countries, env);
       if (now < addWorkingDays(application.sentAt, FOLLOWUP_WORKING_DAYS, zone)) continue;
 
-      const hold = (reason: string) => summary.followupsHeld.push({ applicationId: application.id, reason });
+      const hold = (reason: string) =>
+        summary.followupsHeld.push({ applicationId: application.id, reason });
       if (sendingStopped) {
         hold('spacing');
         continue;
